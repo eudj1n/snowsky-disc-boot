@@ -76,6 +76,54 @@ On the owner's player the writer takes about 246 s for 768 blocks (245.7 s,
 measured by the held request, 2026-10-07/08); the chip's erase and program
 timings give about 1–1.5 minutes, and where the rest goes is not measured.
 
+### The verify's ECC status: diskOS 1.2.3 (reviewed 2026-12-08)
+
+`my_write5`'s verify reads each programmed page with `read_page`, which
+returns the data whatever the chip's ECC status (C0) says, and compares it
+with the source; the chip profiles record this as `"reads_ecc_status":
+false`. A page whose data compares equal while the chip reports it
+uncorrectable (the damage in the spare area's parity, say) passes the
+writer. Our installation does not rest on that verify alone: the new
+system's kernel hashes the rootfs at its first start (`rootfs-check.json`,
+[contract](../boot/contract.md)), and the kernel refuses an uncorrectable
+page, so the check fails; the readback through USB Boot decodes each chip's
+status. The cost is when the damage is found: after the write, not by the
+writer's own retry of the block.
+
+diskOS 1.2.3 (`61ec872`, 2026-10-25, "Writer verify rejects pages with
+uncorrectable ECC") changes `my_write6`'s verify to `read_page_ecc`, which
+reads C0 after the page read and refuses `((st >> 4) & 3) == 2`. That is the
+GigaDevice encoding (bits 5:4: `00` clean, `01`/`11` corrected, `10`
+uncorrectable), right for the HeYangTek HYF2GQ4U, and wrong for the XTX
+XT26G02C, whose status is the whole high nibble (0 clean, 1–8 corrected, F
+uncorrectable, [chip review](../nand/nand-chip-review.md)): an uncorrectable
+`F` reads as `11`, corrected, and passes; 2 or 6 corrected bits read as `10`
+and fail the block, which the writer retries and, six times over, aborts the
+write on. `my_write6`'s base gate uses the same function on the kernels and
+the recovery rootfs. `my_write5` is unchanged in 1.2.3 but for an SPDX header
+(the installer and tools moved to GPL-3.0-or-later; our pin `646212d`
+predates it, under MIT). diskOS Disco! 3.7.2 keeps the old verify.
+
+The base gate has decoded C0 this way since 1.2.0 (`0edcfba`): it reads every
+page of the kernel, the recovery kernel and the recovery rootfs before the
+NAND is unlocked and refuses the write with `0xDEAD000B` ("a base partition
+has an unreadable page (uncorrectable ECC)", the installer's E320) at the
+first page it decodes as `10`. diskOS's issues #40 (2026-11-11, Disco! 3.5.1,
+Windows and macOS) and #56 (2026-11-30) report exactly that on players that
+start and play on stock V2.57; reinstalling V2.57 from the card does not
+help (the card's update leaves the recovery partitions as they are), and one
+reporter, with the gate skipped, saw the page in the recovery rootfs and
+wrote diskOS with success. That fits an XTX player with a page of 2 or 6
+corrected bits, which the stock driver accepts: likely, not proven, since the
+record keeps the page's number (`G_ECC_BAD`) but neither the status nor the
+chip's ID. The host waits its fixed 18 minutes before it reads the record,
+so the refusal comes at the end of the wait (#56). Our reads decode each
+chip's status by its profile and stop at the identity session, in seconds,
+for a chip without one.
+
+What a port takes is in the [plan](../plan.md): the status decoded by the
+chip's profile (`firmware/chips/<id>.json`, `ecc`), not by a constant.
+
 ## Offline checker
 
 ```sh
