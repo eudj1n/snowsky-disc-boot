@@ -132,7 +132,7 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   remove them and, out of reach, replace the list with one).
 
 - FiiO's V2.68 (main OS 268, recovery 18): FiiO's catalog offers it only
-  from 267 (2026-12-07; the emulator's issue #70 watches for a route from
+  from 267 (2026-12-07; the emulator's [issue #70](https://github.com/eudj1n/snowsky-disc-qemu/issues/70) watches for a route from
   257). Heavy work that a new firmware would redo waits for it (owner,
   2026-12-08): the catalog's next diskOS and Disco! (1.2.3 and 3.7.2 read,
   [packages/diskos.md](packages/diskos.md#upstream-since-the-catalogs-versions-read-2026-12-08)),
@@ -145,7 +145,7 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   is found by the first start's check, not retried by the writer. diskOS
   1.2.3's fix decodes the GigaDevice status for every chip, which misreads
   the XTX XT26G02C (its base gate does the same since 1.2.0, likely the
-  E320 of diskOS's issues #40 and #56) ([writer review](installer/deployment-writer-review.md#the-verifys-ecc-status-diskos-123-reviewed-2026-12-08)):
+  E320 of diskOS's issues [#40](https://github.com/b0hemia/diskos/issues/40) and [#56](https://github.com/b0hemia/diskos/issues/56)) ([writer review](installer/deployment-writer-review.md#the-verifys-ecc-status-diskos-123-reviewed-2026-12-08)):
   not to be taken as it is. With the measured writer below, our build would
   decode C0 by the chip the identity session found (`firmware/chips/<id>.json`,
   `ecc`), refuse what the stock driver refuses, and be accepted by a write on

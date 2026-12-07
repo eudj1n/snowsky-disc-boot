@@ -108,8 +108,8 @@ The base gate has decoded C0 this way since 1.2.0 (`0edcfba`): it reads every
 page of the kernel, the recovery kernel and the recovery rootfs before the
 NAND is unlocked and refuses the write with `0xDEAD000B` ("a base partition
 has an unreadable page (uncorrectable ECC)", the installer's E320) at the
-first page it decodes as `10`. diskOS's issues #40 (2026-11-11, Disco! 3.5.1,
-Windows and macOS) and #56 (2026-11-30) report exactly that on players that
+first page it decodes as `10`. diskOS's issues [#40](https://github.com/b0hemia/diskos/issues/40) (2026-11-11, Disco! 3.5.1,
+Windows and macOS) and [#56](https://github.com/b0hemia/diskos/issues/56) (2026-11-30) report exactly that on players that
 start and play on stock V2.57; reinstalling V2.57 from the card does not
 help (the card's update leaves the recovery partitions as they are), and one
 reporter, with the gate skipped, saw the page in the recovery rootfs and
@@ -117,7 +117,7 @@ wrote diskOS with success. That fits an XTX player with a page of 2 or 6
 corrected bits, which the stock driver accepts: likely, not proven, since the
 record keeps the page's number (`G_ECC_BAD`) but neither the status nor the
 chip's ID. The host waits its fixed 18 minutes before it reads the record,
-so the refusal comes at the end of the wait (#56). Our reads decode each
+so the refusal comes at the end of the wait ([#56](https://github.com/b0hemia/diskos/issues/56)). Our reads decode each
 chip's status by its profile and stop at the identity session, in seconds,
 for a chip without one.
 
