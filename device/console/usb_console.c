@@ -209,20 +209,30 @@ static int seconds(const char *value, int max) {
     char *end; long n = strtol(value, &end, 10);
     return *value && !*end && n > 0 && n <= max ? (int)n : 0;
 }
+/* Activity on the console: the kernel stamps a tty's inode on every read (atime) and write
+   (mtime), in steps of 8 seconds (tty_update_time, Linux 4.4). A change of either is a
+   person or console.py using the session; the supervisor never reads the bytes themselves. */
+static int touched(const char *tty, time_t *atime, time_t *mtime) {
+    struct stat st;
+    if (stat(tty, &st)) return 0;
+    if (st.st_atime == *atime && st.st_mtime == *mtime) return 0;
+    *atime = st.st_atime; *mtime = st.st_mtime; return 1;
+}
 int main(int argc, char **argv) {
-    int startup = 0, session = 0;
+    int startup = 0, idle = 0, session = 0;
     for (int i = 1; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--sd-mount")) sd = argv[i+1];
         else if (!strcmp(argv[i], "--sd-source")) source = argv[i+1];
         else if (!strcmp(argv[i], "--udc")) udc = argv[i+1];
         else if (!strcmp(argv[i], "--startup-seconds")) startup = seconds(argv[i+1], 120);
-        else if (!strcmp(argv[i], "--session-seconds")) session = seconds(argv[i+1], 900);
+        else if (!strcmp(argv[i], "--idle-seconds")) idle = seconds(argv[i+1], 900);
+        else if (!strcmp(argv[i], "--session-seconds")) session = seconds(argv[i+1], 14400);
 #ifdef DISC_USB_FIXTURE
         else if (!strcmp(argv[i], "--fixture-root")) fixture = argv[i+1];
 #endif
         else return 2;
     }
-    if (!(argc & 1) || !sd || !source || !udc || !startup || !session || sd[0] != '/' || strlen(udc) > 200) return 2;
+    if (!(argc & 1) || !sd || !source || !udc || !startup || !idle || !session || idle > session || sd[0] != '/' || strlen(udc) > 200) return 2;
 #ifdef DISC_USB_FIXTURE
     if (!*fixture || fixture[0] != '/') return 2;
 #endif
@@ -235,7 +245,7 @@ int main(int argc, char **argv) {
     remove_path("/run/disc-usb.stop", 0);
     double deadline = now() + startup;
     const char *reason = "startup deadline";
-    fprintf(stderr, "supervisor entered: sd=%s source=%s udc=%s startup=%d session=%d\n", sd, source, udc, startup, session);
+    fprintf(stderr, "supervisor entered: sd=%s source=%s udc=%s startup=%d idle=%d session=%d\n", sd, source, udc, startup, idle, session);
     int previous = -1, changes = 0;
     while (!interrupted && !exists("/run/disc-usb.stop") && now() < deadline) {
         int mounted = mounted_card(), controller = controller_ready();
@@ -283,9 +293,17 @@ int main(int argc, char **argv) {
         execl("/bin/sh", "sh", "-i", (char *)NULL); _exit(1);
     }
     fprintf(stderr, "console started\n"); fflush(stderr);
-    deadline = now() + session; reason = "session expired or revoked";
-    while (!interrupted && now() < deadline && !revoked() && !foreign_gadget() && configured() && still_bound() && !exists("/run/disc-usb.stop")) {
+    /* The session lasts while it is used: idle seconds without activity end it, and the
+       session seconds bound it however busy it is (owner, 2026-12-08). */
+    time_t atime = 0, mtime = 0; (void)touched(p, &atime, &mtime);
+    double started = now(), quiet = started + idle;
+    deadline = started + session; reason = "revoked";
+    while (!interrupted && !revoked() && !foreign_gadget() && configured() && still_bound() && !exists("/run/disc-usb.stop")) {
         if (waitpid(child, NULL, WNOHANG) == child) { child = -1; reason = "console exited"; break; }
+        double t = now();
+        if (touched(p, &atime, &mtime)) quiet = t + idle;
+        if (t >= deadline) { reason = "session limit reached"; break; }
+        if (t >= quiet) { reason = "session idle"; break; }
         tick();
     }
     if (child > 0) stop_child(child);

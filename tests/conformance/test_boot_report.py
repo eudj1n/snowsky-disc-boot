@@ -113,8 +113,9 @@ class BootReportTests(unittest.TestCase):
         self.assertNotEqual(self.execute().returncode,0); self.assertFalse(self.output.exists())
 
     def test_generated_hook_observes_failure_independently(self):
-        profile={**self.profile,'startup_seconds':30,'session_seconds':900}
+        profile={**self.profile,'startup_seconds':30,'idle_seconds':900,'session_seconds':14400}
         hook=builder.usb_hook(profile)
+        self.assertIn('--idle-seconds 900 --session-seconds 14400',hook)
         self.assertIn('/bin/sh /opt/disc-boot/boot-report.sh',hook)
         self.assertIn('usb helper exit=%s',hook)
         self.assertNotIn('usb-console',builder.boot_report_script(profile))

@@ -106,7 +106,9 @@ class FirmwareProfileTests(unittest.TestCase):
         usb=profiles.load_usb_profile(self.base)
         directory=self.directory/'usb';directory.mkdir()
         target=directory/f'v{self.base["version"]}.json'
-        for key,value in [('rootfs_sha256','a'*64),('session_seconds',901),
+        self.assertEqual((usb['idle_seconds'],usb['session_seconds']),(900,14400))
+        for key,value in [('rootfs_sha256','a'*64),('session_seconds',14401),('idle_seconds',901),
+                          ('idle_seconds',59),('idle_seconds',14400),
                           ('sd_mount','/tmp/sd;exec'),('udc','../../device')]:
             with self.subTest(key=key):
                 target.write_text(json.dumps({**usb,key:value}))

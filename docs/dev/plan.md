@@ -10,6 +10,13 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
 
 ## The player and USB Boot
 
+- [ ] The console's idle limit on a player (owner, 2026-12-08): the supervisor ends a session
+  after 15 minutes without use and after 4 hours in any case
+  ([USB diagnostics](usb-boot/usb-diagnostics.md)). Synthetic tests pass; still to do: the
+  guest, then an image with it, written with the owner's go-ahead, and a session on the
+  player that runs past 15 minutes while in use and ends 15 minutes after the last command.
+  Whether the ACM gadget's tty is stamped like any tty is the open fact.
+
 - [ ] Open facts for the device (2026-10-03): what stock's "Reset all"
   removes in `/usr/data` on the player itself (the guest's reading keeps
   `/usr/data/disc-boot`: contract, "Facts this rests on"), and memory and
