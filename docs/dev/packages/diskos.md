@@ -103,8 +103,13 @@ a recipe change.
   launcher (`guard=1 local=1`), the card kept through stock's `rm -rf` of the
   mount point (Disco!'s guard logged the refusal), the pair restarted by
   stock with the server untouched, stock mode with both installed, and a
-  broken update giving way to the confirmed one. Neither has run on a player
-  from the catalog yet; Disco!'s author released 2.6.1 untried on a Disc.
+  broken update giving way to the confirmed one. Disco!'s author released
+  2.6.1 untried on a Disc.
+- 2026-12-10, on the owner's player (HYF2GQ4U NAND) with boot release 2.57.14
+  (build 8c35838) beside the server 2.57.11: both from the catalog, installed
+  from the card by the menu, each started from the menu and confirmed by boot
+  (180 s), the owner reported both working. Bluetooth and Wi-Fi under Disco!
+  were not looked at separately.
 
 ## Upstream since the catalog's versions (read 2026-12-08)
 
