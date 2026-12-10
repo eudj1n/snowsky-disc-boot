@@ -7,8 +7,13 @@ files on the [releases page](https://github.com/eudj1n/snowsky-disc-boot/release
 Entries stay short; why is in the developer documents (`docs/dev/`), how in
 the commits.
 
-## Unreleased
+## [2.57.14] — 2026-12-10
 
+- The installer offers DISC server 2.57.11 with Disc Player 1.2.0:
+  ListenBrainz's popular tracks, similar artists and albums and the
+  listeners' genres (each once you allow that source in the page), My wave
+  as an automatic playlist, and a page that reads only what changed since it
+  last looked.
 - The USB console (for development, with its card marker) stays open while it is
   used: it closes after 15 minutes without use, and after 4 hours in any case.
   Before, it closed 15 minutes after the start however busy it was, and only a
