@@ -31,10 +31,12 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   disc-health's journal on the owner's player can answer the second, and
   with it whether a service's `nice` +10 and 16 MiB suffice.
 - [ ] The power key's hold seen on the player (owner, 2026-10-06). The menu
-  switches the player off on `0x108`, the code snowsky-disc-qemu reads in
-  stock's UI; the menu writes each key's code to its output, so one hold
-  while it asks, read over the USB console, settles it. The emulator does
-  not model the hold.
+  switches the player off when the hold (`0x108`) is let go (2026-12-10:
+  discfw records 264 as Power's hold, a release at the real release, and a
+  restart when the player goes off with Power still held). One hold while
+  the menu asks, read over the USB console (the menu writes each key's code
+  to its output), settles it on our side. The emulator does not model the
+  hold.
 - [ ] `userdata` read through USB Boot (2026-10-05), for a player whose
   system never stays up: then the boot log (`/usr/data/disc-boot/boot.log`)
   and stock's `/usr/data/fiio/log/process_failed.txt` are out of the USB

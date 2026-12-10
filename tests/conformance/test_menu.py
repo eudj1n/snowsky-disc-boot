@@ -187,13 +187,25 @@ echo '{{"ok":true,"note":"done"}}'
         self.assertEqual(menu.wait(timeout=10), 0)
         self.assertEqual(self.answer(), 'gamma', 'the list and the default as boot offers them after the installation')
 
-    def test_the_power_key_held_answers_poweroff(self):
+    def test_the_power_key_held_answers_poweroff_once_let_go(self):
         menu = self.start(countdown=60000)
         time.sleep(0.3)
-        self.key(POWER_HOLD)
+        self.send('keys', event(1, POWER_HOLD, 1), event(1, POWER_HOLD, 2))
+        time.sleep(0.6)
+        self.assertIsNone(menu.poll(), 'held, the menu waits: a player switched off while Power is held can start again')
+        self.assertIsNone(self.answer())
+        self.send('keys', event(1, POWER_HOLD, 0))
         self.assertEqual(menu.wait(timeout=10), 0)
         self.assertEqual(self.answer(), 'poweroff')
         self.assertIn('disc-menu: key 0x108 1', menu.stderr.read(), 'each key in the output, to confirm the code on a player')
+
+    def test_a_power_key_held_since_before_the_menu_does_not_switch_off(self):
+        menu = self.start(countdown=60000, DISC_MENU_HELD='0x108')
+        time.sleep(0.3)
+        self.send('keys', event(1, POWER_HOLD, 0))
+        time.sleep(0.4)
+        self.assertIsNone(menu.poll())
+        self.assertIsNone(self.answer())
 
     def test_a_touch_chooses_its_row(self):
         menu = self.start(countdown=60000)

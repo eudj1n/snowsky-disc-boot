@@ -7,6 +7,12 @@ files on the [releases page](https://github.com/eudj1n/snowsky-disc-boot/release
 Entries stay short; why is in the developer documents (`docs/dev/`), how in
 the commits.
 
+## Unreleased
+
+- The boot menu switches the player off when you let go of the power key you
+  held, not while you still hold it: a player switched off with the key still
+  down can start again at once.
+
 ## [2.57.14] — 2026-12-10
 
 - The installer offers DISC server 2.57.11 with Disc Player 1.2.0:
