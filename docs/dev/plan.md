@@ -30,6 +30,12 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   priority during playback (the idle baseline is in the contract).
   disc-health's journal on the owner's player can answer the second, and
   with it whether a service's `nice` +10 and 16 MiB suffice.
+- [ ] The first start's check read twice on a mismatch (2026-12-10): it reads
+  `mtdblock_bbt_ro2` through the page cache, and discfw once saw the kernel
+  read a page of a right image wrong at the first cold start after a write,
+  the bad page kept in the cache ([facts from discfw](firmware/discfw-facts.md#nand)).
+  On a mismatch, boot would drop the caches and read again before it reports
+  one; the report keeps both digests.
 - [ ] The power key's hold seen on the player (owner, 2026-10-06). The menu
   switches the player off when the hold (`0x108`) is let go (2026-12-10:
   discfw records 264 as Power's hold, a release at the real release, and a
@@ -172,7 +178,11 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   Next, offline from the firmware's rootfs: what `0642 5` does underneath
   (the dwc2 role switch, the aw35615 Type-C controller, the sgm41513's OTG
   5 V), on the firmware current then, rather than writing the role or the
-  controller's `control` by hand on the player.
+  controller's `control` by hand on the player. discfw has driven it from its
+  own user space and written down most of the answer (the role's sysfs path,
+  the boost the kernel turns on and never off, the AW35615's `reinitialize`
+  that a read triggers: [facts from discfw](firmware/discfw-facts.md#usb-host)),
+  to be confirmed on stock's own mode before anything of ours uses it.
 
 - An update of the image by the running system from the card (owner,
   2026-10-08): FiiO's own update takes about 2 minutes, ours over USB Boot
@@ -183,6 +193,11 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   decisions"): `rootfs2` is FiiO's recovery, not a second slot; rewriting the
   running main rootfs risks a player that only USB Boot recovers; stock's
   update paths check FiiO's signature (`/etc/ota_bin/ecc_public.pem`).
+  discfw's update meets the second reason: a trial start of the new rootfs
+  from a loop-mounted copy under a watchdog, then a write of the blocks that
+  differ with `mtd2` not mounted ([facts from discfw](firmware/discfw-facts.md#an-update-by-the-running-system));
+  for us the copy would be on the card (our 96 MiB region is more than
+  `userdata`), and the loop mount needs a `/linuxrc` of ours.
 
 - The emulator repository keeps only its qemu part (owner, 2026-10-02): a
   separate session after the boot layer's emulator work, one PR into its

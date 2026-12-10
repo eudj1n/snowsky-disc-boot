@@ -76,6 +76,9 @@ The chip, the kernel's view of it, and reading it through USB Boot:
 - [Provenance](firmware/provenance.md): the references and inputs.
 - [Player variants](firmware/player-variants.md): the chips and bootloader
   builds players were seen with, and adding the next chip.
+- [Facts from discfw](firmware/discfw-facts.md): another open firmware's
+  measurements of the same player and kernel (NAND chips, keys, USB host,
+  an update by the running system), as a second source.
 - [Deployment preparation for V2.57](firmware/native-deployment.md).
 
 ## Records — `observations/`
