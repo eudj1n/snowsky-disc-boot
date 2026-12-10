@@ -23,6 +23,32 @@ HYF_ECC = dict(always_on=False, status_mask=48, status_shift=4, max_corrected=1,
                        '3': 'corrected, at the ECC maximum: the stock driver refuses the page (-EBADMSG), '
                             'and so does this reader'})
 REVIEWED_ECC = (XTX_ECC, HYF_ECC)
+# The chips of the kernel's table reviewed from the kernel alone (2026-12-10, nand-chip-review.md, "The
+# kernel's other chips"): no datasheet, the field's width and the values stock's deal_ecc_status refuses
+# (-EBADMSG or -EINVAL) read from its code for the chip's device ID. The policy admits the others.
+KERNEL_ECC_KEYS = {'always_on', 'status_mask', 'status_shift', 'admitted', 'refused', 'kernel_function'}
+
+
+def kernel_ecc(ecc):
+    """Whether ecc is a well-formed ECC semantics read from the kernel: a field of 2 to 4 bits from bit 4,
+    every value either admitted or refused, the clean value admitted."""
+    if not (isinstance(ecc, dict) and set(ecc) == KERNEL_ECC_KEYS and ecc['always_on'] is False
+            and ecc['status_shift'] == 4 and ecc['status_mask'] in (0x30, 0x70, 0xf0)
+            and isinstance(ecc['kernel_function'], str) and ecc['kernel_function'].startswith('0x')):
+        return False
+    values = set(range((ecc['status_mask'] >> 4) + 1))
+    admitted, refused = ecc['admitted'], ecc['refused']
+    return (isinstance(admitted, list) and isinstance(refused, list)
+            and all(type(v) is int for v in admitted + refused) and admitted == sorted(set(admitted))
+            and refused == sorted(set(refused)) and set(admitted) | set(refused) == values
+            and not set(admitted) & set(refused) and 0 in admitted and refused)
+
+
+def admitted_values(ecc):
+    """The bitset of the C0 field's values a read admits: 0..max_corrected, or the kernel's admitted values."""
+    if 'admitted' in ecc:
+        return sum(1 << v for v in ecc['admitted'])
+    return (1 << (ecc['max_corrected'] + 1)) - 1
 
 
 def kernel_chips(kernel):
@@ -87,12 +113,12 @@ def load_metadata_policy(base, reader, directory=PROFILES, chip=None):
     require(p.get('feature_mask') == 0x50 and p.get('feature_value') == 0x10,
             'Require ECC enabled and OTP access disabled')
     ecc = chip['ecc']
-    require(ecc in REVIEWED_ECC, 'Unreviewed ECC semantics; add a reviewed experiment policy')
-    require(chip['page_bytes'] == 2048 and chip['oob_bytes'] == 128 and
+    require(ecc in REVIEWED_ECC or kernel_ecc(ecc), 'Unreviewed ECC semantics; add a reviewed experiment policy')
+    require(chip['page_bytes'] == 2048 and chip['oob_bytes'] in (64, 128) and
             chip['blocks']*chip['pages_per_block'] <= 0x1000000, 'Unsupported metadata geometry')
     return dict(profile=p, kernel=kernel, chip=chip, writer=writer,
                 page=p['page'], expected_id=int.from_bytes(bytes.fromhex(chip['id_prefix_hex']), 'little'),
                 id_mask=0xffff, main_bytes=chip['page_bytes'], oob_bytes=chip['oob_bytes'],
                 total_pages=chip['blocks']*chip['pages_per_block'], feature_mask=p['feature_mask'],
                 feature_value=p['feature_value'], ecc_mask=ecc['status_mask'],
-                ecc_shift=ecc['status_shift'], ecc_admitted=(1 << (ecc['max_corrected']+1))-1)
+                ecc_shift=ecc['status_shift'], ecc_admitted=admitted_values(ecc))

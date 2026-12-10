@@ -159,9 +159,15 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   257). Heavy work that a new firmware would redo waits for it (owner,
   2026-12-08): the catalog's next diskOS and Disco! (1.2.3 and 3.7.2 read,
   [packages/diskos.md](packages/diskos.md#upstream-since-the-catalogs-versions-read-2026-12-08)),
-  accepted on the new profile once their projects run on V2.68; the kernel's
-  SPI NAND vendor table and the SPL reviewed for new chips
-  ([player variants](firmware/player-variants.md)) before the writer below.
+  accepted on the new profile once their projects run on V2.68; its kernel's
+  SPI NAND table read again for the chips' profiles, as 2.57's was
+  ([the kernel's other chips](nand/nand-chip-review.md#the-kernels-other-chips--2026-12-10)),
+  and its SPL against the `boot_builds` rule, before the writer below.
+
+- A user's first write on one of the twelve chips read from the kernel
+  (2026-12-10): their `report.json` (`firstOnChip`) and run folder make the
+  chip's record in `firmware/images`, `exercised.<chip>`, and an observation;
+  the chip's datasheet, if one can be had, reviewed against its profile.
 
 - The writer's verify reading the ECC status (2026-12-08): `my_write5`
   compares each page's data but not the chip's C0, so an uncorrectable page

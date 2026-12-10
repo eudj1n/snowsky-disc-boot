@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "mx35lf2ge4ad",
+  "family": "Macronix MX35LF2GE4AD",
+  "id_prefix_hex": "c226",
+  "page_bytes": 2048,
+  "oob_bytes": 64,
+  "pages_per_block": 64,
+  "blocks": 2048,
+  "factory_marker": {
+    "page_in_block": 0,
+    "column": 2048,
+    "good_value": 255
+  },
+  "ecc": {
+    "always_on": false,
+    "status_mask": 48,
+    "status_shift": 4,
+    "admitted": [
+      0,
+      1
+    ],
+    "refused": [
+      2,
+      3
+    ],
+    "kernel_function": "0x804f0660"
+  },
+  "source": {
+    "title": "FiiO V2.57 kernel (xImage 1a9484ef…0ed2): its SPI NAND table and the vendor driver's code; no datasheet reviewed",
+    "kernel_entry": "0x808f67c8",
+    "kernel_driver": "mxic_nand_init, manufacturer 0xc2",
+    "sections": [
+      "nand-chip-review.md, \"The kernel's other chips\""
+    ]
+  },
+  "review": {
+    "exact_datasheet_reviewed": false,
+    "reviewed_on": "2026-12-10",
+    "kernel": "entry 0x808f67c8: device 0x26, 2048 main, 131072 block, 64 spare, 268435456 capacity, one plane; read from cache 0x0b with 2 address bytes and 8 dummy bits as the XT26G02C; deal_ecc_status at 0x804f0660 refuses the values 2, 3 of C0 bits 5:4 (-EBADMSG or -EINVAL) for this device",
+    "second_source": "discfw's flasher-app/writer/chips.h (read 2026-12-10, 901fb3d) gives the same width and refused values",
+    "players": "none seen: the first write on this chip is the user's explicit acceptance"
+  },
+  "writer_audit": {
+    "profile_sha256": "a87d83efe61d2da00ddebf5ef0dda45feec2b374632d83b7ad6106b25550ff65",
+    "page_bytes": 2048,
+    "pages_per_block": 64,
+    "factory_marker": {
+      "page_in_block": 0,
+      "column": 2048,
+      "good_value": 255
+    },
+    "reads_ecc_status": false,
+    "checks_chip_id": false,
+    "attempts_ecc_disable": true
+  },
+  "page_reads_admitted": false,
+  "writes_admitted": false
+}

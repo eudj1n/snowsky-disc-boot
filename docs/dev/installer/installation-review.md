@@ -237,8 +237,9 @@ python3 scripts/deployment/installation_review.py --known \
   image size, RAM regions and writer entry, on the XTX chip), in place of a
   staging capture of the user's own player; every write still runs the full
   staging checks before the writer. A chip no player ran the write on (the
-  HeYangTek HYF2GQ4U, 2026-10-18) is refused until a developer's acceptance:
-  `--accept-chip` (`install.py --accept-chip`) takes the ABI the chip does not
+  HeYangTek HYF2GQ4U, 2026-10-18; the kernel's other chips, 2026-12-10) is
+  refused until an acceptance: the user's typed `FIRST` in the installer, or
+  a developer's `--accept-chip` (`install.py --accept-chip`), takes the ABI the chip does not
   change (`known_images.EXERCISED_SHARED`) from another chip's record, names
   the record in the bundle (`exercised.chip_exercised` false, `shared_from`,
   `first_write`: the metadata payload and page policy to record), and the

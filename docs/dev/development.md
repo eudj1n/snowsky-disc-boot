@@ -253,11 +253,11 @@ its own; an image the review does not know admits the restore only, after the wo
 Without a terminal (`--yes`) the card is staged and the player is not written. The payloads come
 from the boot release (`disc-usb-payloads-<v>.tar.gz`, the boot evidence's among them) or are
 built here with `--boot-build`. The entry's first session reads the player's NAND chip by its ID
-(the firmware names the chips its players may hold, two for 2.57: `firmware/kernels`, `chips`);
+(the firmware names the chips its players may hold, fourteen for 2.57: `firmware/kernels`, `chips`);
 the payloads that read pages are the ones compiled for that chip, and a chip the profiles do not
 know stops the run before any page is read. A chip no player has run the write on is read and
-reviewed but not written, until a developer's acceptance (`--accept-chip`, the first write on it;
-[installation review](installer/installation-review.md)).
+reviewed, then written only after the user types `FIRST` (or a developer's `--accept-chip`; the
+first write on it, [installation review](installer/installation-review.md)).
 
 Each session shows a bar, the percentage and the time gone and left, counting its journal (two
 lines a call) against the plan's call limit (`expected_calls`). The write checks the image region

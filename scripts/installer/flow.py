@@ -840,6 +840,7 @@ class Installer:
                                  'nothing is written yet.'], 'CHECK')
             reviewed.entry()
             self.say(title, [f'The player\'s NAND chip: {reviewed.chip_name}.'])
+            self.first_on_chip(reviewed, title)
             # Back to stock from any state (owner, 2026-10-05/09): an image it does not know admits the restore only.
             decision = reviewed.review_known(allow_unknown=restore)
             if restore:
@@ -850,6 +851,22 @@ class Installer:
             raise Stop(f'{error}. The run\'s evidence is in {reviewed.work}; nothing was retried. '
                        'FiiO\'s own update (Local upgrade, its zip at the card\'s root) returns the player to stock; '
                        'install.py --restore does it through USB Boot when the player holds an image it knows.')
+
+    def first_on_chip(self, reviewed, title):
+        """A chip FiiO's kernel supports whose profile was read from that kernel, on which no player has run this
+        installer's write yet (2026-12-10): the write goes on only with the user's explicit acceptance (owner,
+        2026-12-10), as --accept-chip gives it; the report says so, for the chip to be recorded as checked."""
+        if usbboot.chip_exercised(reviewed.version, reviewed.chip) or reviewed.accept_chip:
+            return
+        self.confirm(title, [f'No player with this NAND chip ({reviewed.chip_name}) has been written by this installer yet. '
+                             'FiiO\'s own system supports the chip, and the installer reads and writes it as FiiO\'s kernel '
+                             'does; what was read so far checked out. Still, this write is the first on such a chip.',
+                             'If the new system does not start, the player stays reachable through USB Boot, and '
+                             'install.py --restore or FiiO\'s own update (Local upgrade) brings stock back.',
+                             'Afterwards, please send the run\'s report.json to the developers: with it this chip '
+                             'counts as checked for everyone.'], 'FIRST')
+        reviewed.accept_chip = True
+        self.report['firstOnChip'] = reviewed.chip
 
     def known_restore(self, reviewed, title, image, decision):
         """Stock's rootfs, written in the entry of the evidence that knows what the player holds; the owner's look

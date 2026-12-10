@@ -95,6 +95,15 @@ int main(int argc, char **argv) {
         assert(run(&f, &q, &r, &policy) == (ecc < 2 ? NR_OK : NR_ECC));
         assert(f.reads == (ecc < 2 ? 1u : 0u));
     }
+    /* A three-bit field whose admitted values are not contiguous (the Dosilicon DS35Q2GBSXX as stock's
+       driver reads it: 0, 1, 3 and 5 admitted; 2, 4, 6 and 7 refused). */
+    struct nr_profile gaps = policy; gaps.ecc_mask = 0x70; gaps.ecc_admitted = 0x2b;
+    for (unsigned ecc = 0; ecc < 8; ecc++) {
+        f = (struct fake){.feature=0x10, .ecc=ecc<<4};
+        unsigned ok = (0x2bu >> ecc) & 1u;
+        assert(run(&f, &q, &r, &gaps) == (ok ? NR_OK : NR_ECC));
+        assert(f.reads == ok);
+    }
     struct nr_profile other = policy; other.expected_id ^= 1;
     f = (struct fake){.feature=0x10};
     assert(run(&f, &q, &r, &other) == NR_ID_UNKNOWN && !f.reads);

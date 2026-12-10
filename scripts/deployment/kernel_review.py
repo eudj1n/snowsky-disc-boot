@@ -40,7 +40,7 @@ def load_kernel_profile(firmware, writer, directory=PROFILES):
     # The chips the kernel's SPI-NAND table lists that a player of this firmware may hold, each by its
     # entry (id, name, parameters) in that table: a player has one of them (metadata_policy.select_chip).
     chips = p.get('chips')
-    require(isinstance(chips, dict) and 1 <= len(chips) <= 8 and
+    require(isinstance(chips, dict) and 1 <= len(chips) <= 32 and
             all(isinstance(k, str) and re.fullmatch('[a-z0-9-]+', k) and isinstance(v, dict) and set(v) == {'entry_address'}
                 and type(v['entry_address']) is int and 0 <= v['entry_address'] <= 0xffffffff for k, v in chips.items()),
             'Invalid kernel chips')
@@ -174,6 +174,10 @@ def inspect_chip(kernel, profile, name, chip):
     expected = (chip['page_bytes'], chip['page_bytes']*chip['pages_per_block'], chip['oob_bytes'],
                 chip['page_bytes']*chip['pages_per_block']*chip['blocks'])
     require(geometry == expected, 'Kernel/chip geometry mismatch')
+    # The parameters' eighth word, byte 2: the driver's two-plane flag (set for MX35LF2GE4AB, the
+    # DS35Q2GA/GB, ZD35Q2GA and XT26G02E: column bit 12 = block bit 0). Our reader and diskOS's writer
+    # send no plane bit, so a chip that needs one is refused here (nand-chip-review.md).
+    require(at(params_address+0x1c, 4)[2] == 0, 'Two-plane chip: the reader and the writer send no plane bit')
     return dict(kernel_chip_name=kernel_name, entry_address=entry, geometry=list(geometry),
                 metadata_page=profile['metadata']['offset']//chip['page_bytes'])
 

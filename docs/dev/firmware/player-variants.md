@@ -56,7 +56,8 @@ player's. Nothing else about the board was observed to differ: no bad blocks
 in the regions read, ECC clean throughout, the same partitions, the same boot
 selector. The SPL's date string is, so far, the only way to date a player; the
 profile `firmware/bootloaders/v2.57.json` lists each reviewed build's digest
-with its date.
+with its date, and the boot review reports another build's date
+(`boot_build_date`).
 
 ## What a chip changes for the boot layer, and what it does not
 
@@ -85,7 +86,11 @@ Does not change, and is therefore shared:
 
 ## The next variant
 
-A third chip announces itself the way the second did: the installer's identity
+Since 2026-12-10 the profiles name every chip of the V2.57 kernel's table that
+the reader and the writer can drive (fourteen, [the kernel's other
+chips](../nand/nand-chip-review.md#the-kernels-other-chips--2026-12-10)); a
+user with one of them installs after typing `FIRST`, and their report is that
+chip's acceptance. A chip outside that list announces itself the way the second did: the installer's identity
 session, the first thing the entry runs, stops before any page is read and
 names the two ID bytes (`NR_ID_UNKNOWN`, code 5, in the run's report). If the
 manufacturer byte is in the kernel's table above, the player boots stock, and
@@ -102,11 +107,14 @@ the work is the one the second chip took, in this order:
 3. The chip's entry in the kernel's table (`kernel_review.py` on the pinned
    `xImage` finds the address; a wrong one fails as "Kernel device ID
    mismatch"), then the pins of every profile, one a chip.
-4. A player's acceptance: `install.py --accept-chip` admits the first write on
-   a chip with no history; its reads, write and first-start check are recorded
+4. A player's acceptance: the first write on a chip with no history goes on
+   after the user types `FIRST` (or, for a developer, `install.py
+   --accept-chip`); its reads, write and first-start check are recorded
    in `observations/`, and what the write ran in `firmware/images`, `exercised`.
 5. A release, whose payloads carry the new chip's builds.
 
-A bootloader built on yet another date fails the review as "Unreviewed
-bootloader bytes": compare the image with a reviewed one and, if only the
-date and header bytes differ, list its digest in `boot_sha256` with its date.
+A bootloader built on yet another date passes the review by the profile's
+`boot_builds` rule (the reviewed image with the date and the header's two
+bytes masked, [bootloader review](../nand/bootloader-review.md#another-build-of-the-reviewed-spl--2026-12-10));
+one that differs anywhere else fails as "Unreviewed bootloader bytes" and is
+reviewed again.

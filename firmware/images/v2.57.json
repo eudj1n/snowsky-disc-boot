@@ -46,7 +46,7 @@
   ],
   "exercised": {
     "xt26g02c": {
-      "note": "The write's ABI as the sixth write ran it on the owner's player (2026-10-08, boot release 2.57.4, session 83125c2d, in one USB Boot entry after the identity check): what an installation without a history uses unchanged, in place of a staging capture of its own player. Record it again after a developer's write has run a changed writer, SPL, payload, profile or RAM layout on a player. Its page policy's and installer contract's fingerprints follow the kernel profile's chip table (2026-10-18, the second chip added): the policy's constants, and the payload the player ran (metadata_payload_sha256), are unchanged.",
+      "note": "The write's ABI as the sixth write ran it on the owner's player (2026-10-08, boot release 2.57.4, session 83125c2d, in one USB Boot entry after the identity check): what an installation without a history uses unchanged, in place of a staging capture of its own player. Record it again after a developer's write has run a changed writer, SPL, payload, profile or RAM layout on a player. Its page policy's and installer contract's fingerprints follow the kernel profile's chip table (2026-10-18, the second chip added; 2026-12-10, the kernel's other single-plane chips added): the policy's constants, and the payload the player ran (metadata_payload_sha256), are unchanged.",
       "writer_sha256": "4f23a3c99bdba4ac9e674efe73340d73014e4d99bcfd481082b06482b87c4442",
       "spl_sha256": "907f4c924d5d5a733e532cd07efec58f24baa566f104ab058f59686808579fb9",
       "metadata_payload_sha256": "086ceed72594fc2d21129808f2002b1e0dd8de959522e3470e334345732ea63e",
@@ -55,7 +55,7 @@
       "cpu_profile_sha256": "c36a6a5d4d479e879c9c6cb69dbd16cf9f767424fad314333e5ee5e6b2ab128f",
       "reader_profile_sha256": "9772e4c738353b8c8a51b8ad10e803ab276cf692b4c40a6030ccde8c3cb51839",
       "transport_profile_sha256": "9aac8148f9d03898e74a9dcd62e16e6ee6b6f1a8b3711602b2329abc1251eb58",
-      "page_policy_sha256": "2b8fdae6499a43134972a18ae37629407253a60a5c45ae5ecb8a9baac0a89a23",
+      "page_policy_sha256": "7305a3886671adff250ffe821d77c8620fafa9068f909ba157b76135950445fc",
       "completion_profile_sha256": "93c4b93f4ed7255144d0714cd0c1091118cbd2b2d8460bd727cb539205e02500",
       "image_bytes": 100663296,
       "writer_entry": 2696937520,
@@ -96,7 +96,7 @@
           "bytes": 100663296
         }
       ],
-      "installer_contract_sha256": "a7614c9fef4340129e49dadad020848542a7dd6f7d216cbf10223d642c54bc37"
+      "installer_contract_sha256": "3ce78fc29094e4e6b9c97f233a382817342b7bdf638ed5fe2333eb9c3f9f4e21"
     },
     "hyf2gq4u": {
       "writer_sha256": "4f23a3c99bdba4ac9e674efe73340d73014e4d99bcfd481082b06482b87c4442",
@@ -107,7 +107,7 @@
       "cpu_profile_sha256": "c36a6a5d4d479e879c9c6cb69dbd16cf9f767424fad314333e5ee5e6b2ab128f",
       "reader_profile_sha256": "9772e4c738353b8c8a51b8ad10e803ab276cf692b4c40a6030ccde8c3cb51839",
       "transport_profile_sha256": "9aac8148f9d03898e74a9dcd62e16e6ee6b6f1a8b3711602b2329abc1251eb58",
-      "page_policy_sha256": "5946dae071c5c208e8027e65d5b95a42b79e9bd93a7d5c08c2e615ab8b8159f3",
+      "page_policy_sha256": "6f94f1999ac6574bd4d1f9348c2b041bba683a14840b18a1b7f880de8698582a",
       "completion_profile_sha256": "93c4b93f4ed7255144d0714cd0c1091118cbd2b2d8460bd727cb539205e02500",
       "image_bytes": 100663296,
       "writer_entry": 2696937520,
@@ -148,7 +148,7 @@
           "bytes": 100663296
         }
       ],
-      "installer_contract_sha256": "a7614c9fef4340129e49dadad020848542a7dd6f7d216cbf10223d642c54bc37",
+      "installer_contract_sha256": "3ce78fc29094e4e6b9c97f233a382817342b7bdf638ed5fe2333eb9c3f9f4e21",
       "note": "The write's ABI as the first write on this chip ran it on the owner's second player (2026-10-18, run install-20261018-193049, write session db699985-07bb-4867-bb61-4582a6749b51, the branch second-chip-heyangtek with the installer's --accept-chip): the same writer, SPL, staging payload, profiles and RAM layout as the XTX record; the metadata payload and page policy compiled for this chip. The new system's first start read its root device and found the written image (rootfs-check.json: match, /dev/mtdblock_bbt_ro2, build 8eb15a998d85). The page policy's and installer contract's fingerprints follow the chip profile reviewed against its exact datasheet (2026-10-18, HY SPI 2G v2.7): the policy's constants and the payload are unchanged."
     }
   }

@@ -45,7 +45,10 @@ class StandIn:
 
     def execute(self, line, pending):
         """One line in a shell whose input is the port (as on the player: what the line reads, such as
-        head -c, comes from what follows it) and whose output goes out as it comes."""
+        head -c, comes from what follows it) and whose output goes out as it comes. A line that reads no
+        input (the protocol's only reader is head -c) leaves what follows it for the next lines, as the
+        player's tty keeps it for its shell; a pipe would swallow it."""
+        reads = b'head -c' in line
         process = subprocess.Popen(['sh', '-c', line.decode()], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, env=self.env)
         def out():
@@ -59,15 +62,20 @@ class StandIn:
                 process.stdin.flush()
             except (BrokenPipeError, ValueError):
                 pass
-        if pending:
+        if pending and reads:
             feed(pending)
+            pending = b''
         while process.poll() is None:
             ready, _, _ = select.select([self.master], [], [], 0.02)
             if ready:
                 try:
-                    feed(os.read(self.master, 65536))
+                    data = os.read(self.master, 65536)
                 except OSError:
                     break
+                if reads:
+                    feed(data)
+                else:
+                    pending += data
         try:
             process.stdin.close()
         except BrokenPipeError:
@@ -76,7 +84,7 @@ class StandIn:
         process.stdout.close()
         process.wait()
         os.write(self.master, b'# ')
-        return b''
+        return pending
 
     def close(self):
         self.stopped = True
