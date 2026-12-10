@@ -156,13 +156,16 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
 
 - FiiO's V2.68 (main OS 268, recovery 18): FiiO's catalog offers it only
   from 267 (2026-12-07; the emulator's [issue #70](https://github.com/eudj1n/snowsky-disc-qemu/issues/70) watches for a route from
-  257). Heavy work that a new firmware would redo waits for it (owner,
-  2026-12-08): the catalog's next diskOS and Disco! (1.2.3 and 3.7.2 read,
+  257). Work no longer waits for it (owner, 2026-12-11: its date is not
+  known; on 2026-12-08 heavy work had been put off until it came). When it
+  comes: its profile, its kernel's SPI NAND table read again for the chips'
+  profiles, as 2.57's was ([the kernel's other chips](nand/nand-chip-review.md#the-kernels-other-chips--2026-12-10)),
+  its SPL against the `boot_builds` rule, and the packages accepted again on it.
+
+- The catalog's next diskOS and Disco! (1.2.3 and 3.7.2 read,
   [packages/diskos.md](packages/diskos.md#upstream-since-the-catalogs-versions-read-2026-12-08)),
-  accepted on the new profile once their projects run on V2.68; its kernel's
-  SPI NAND table read again for the chips' profiles, as 2.57's was
-  ([the kernel's other chips](nand/nand-chip-review.md#the-kernels-other-chips--2026-12-10)),
-  and its SPL against the `boot_builds` rule, before the writer below.
+  accepted on 2.57: the guest, then the owner's player (owner, 2026-12-11:
+  not waiting for V2.68).
 
 - A user's first write on one of the twelve chips read from the kernel
   (2026-12-10): their `report.json` (`firstOnChip`) and run folder make the
