@@ -12,10 +12,17 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
 
 - [ ] The console's idle limit on a player (owner, 2026-12-08): the supervisor ends a session
   after 15 minutes without use and after 4 hours in any case
-  ([USB diagnostics](usb-boot/usb-diagnostics.md)). Synthetic tests pass; still to do: the
-  guest, then an image with it, written with the owner's go-ahead, and a session on the
-  player that runs past 15 minutes while in use and ends 15 minutes after the last command.
-  Whether the ACM gadget's tty is stamped like any tty is the open fact.
+  ([USB diagnostics](usb-boot/usb-diagnostics.md)). In release 2.57.14, on the owner's player
+  since 2026-12-10; still to do: a session there that runs past 15 minutes while in use and
+  ends 15 minutes after the last command (the card's marker back first: the installer removed
+  it). Whether the ACM gadget's tty is stamped like any tty is the open fact.
+- [ ] The installer and the menu race for the staged packages (owner, 2026-12-10): with
+  packages on the card the boot menu does not start stock by itself but waits on its Packages
+  screen, so the owner installed them there while the installer waited for the console; each
+  `disc-boot install <folder>` then answered "not staged on the card" (an installed package
+  leaves the card) and the run read "partly installed" with all six installed. The installer
+  should say on the player's screen side that the cable installs them, and take a folder gone
+  from the card whose package the player now runs as installed (by the menu).
 
 - [ ] Open facts for the device (2026-10-03): what stock's "Reset all"
   removes in `/usr/data` on the player itself (the guest's reading keeps
@@ -118,13 +125,12 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   carry over. Like the DISC, it starts with reading what it is, and would
   enter through reviewed profiles of its own, never version checks in code.
 
-- diskOS 1.2.1 and diskOS Disco! 2.6.1 on the owner's player (the catalog of
-  release 2.57.13, a pre-release until then; accepted on the guest beside the
-  server 2.57.10, [packages/diskos.md](packages/diskos.md)): each installed
-  from the card beside the server, its UI confirmed, the menu with both and
-  FiiO's interface, Bluetooth and Wi-Fi under Disco! (the emulator has
-  neither; the fork's author had not tried 2.6.1 on a player at its release),
-  then the release promoted and both entries' `verified` updated. On the
+- diskOS 1.2.1 and diskOS Disco! 2.6.1 run on the owner's player since
+  2026-12-10 (boot release 2.57.14, beside the server 2.57.11; each started
+  from the menu and confirmed, the owner reported both working,
+  [packages/diskos.md](packages/diskos.md)): still to do, the catalog
+  entries' `verified` in the next release, 2.57.13's pre-release mark
+  removed by the owner, and Bluetooth and Wi-Fi under Disco! seen. On the
   guest (2026-10-22, frames of its boot) diskOS 1.2.1 shows "Player didn't
   respond" on its splash for about 2 s before its home screen: to be seen on
   the player. Open from

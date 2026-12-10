@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "version": "2.57.14",
+  "firmware": "2.57",
+  "tag": "v2.57.14",
+  "buildId": "8c35838e611d",
+  "files": {
+    "disc-menu-2.57.14.zip": {
+      "bytes": 177630,
+      "sha256": "71a8eb4c620bb36ee4f9215c0ba90573334f1ce46b66225fcf311e059b2acc25"
+    },
+    "disc-boot-2.57.14-mips.tar.gz": {
+      "bytes": 344822,
+      "sha256": "f3e6aeda7dad250c53f79303b7b2df2e77207601c360347deefbfdcd72a0517a"
+    },
+    "disc-usb-payloads-2.57.14.tar.gz": {
+      "bytes": 101305,
+      "sha256": "7c36de8f8e64385c7c21854860565061bb4ab264f70cad3c1c3e1f9ac609fe44"
+    },
+    "disc-health-2.57.14.zip": {
+      "bytes": 136407,
+      "sha256": "a2ddb4e2379c9a13b0ad4deac0752b739eaa9be2d8e8eee2d869ea1a0352afb4"
+    },
+    "disc-network-2.57.14.zip": {
+      "bytes": 138842,
+      "sha256": "5c42b42ba04ede62413bfd996fe00c98064cd5c49f4e7cb781bde62b5f7429d3"
+    },
+    "disc-installer-2.57.14.tar.gz": {
+      "bytes": 2578361,
+      "sha256": "e4f2f466f2dd6b6eda863ebff6a2857c533b6671193ca8e462ef2387287de22d"
+    }
+  },
+  "accepted": "build 8c35838e611d (the USB console's idle limit of 15 minutes and session limit of 4 hours, PR #69): synthetic tests 516; on the emulator's guest at f1d5e33 with FiiO 2.57, an image of this build (61df8014) passed boot_guest.py (2026-12-09). The installer's archive unpacked outside the repository with an empty home, install.py --guest (2026-12-10): the same image built on the computer, disc-menu, disc-health and disc-network 2.57.14 and disc-server 2.57.11 installed by Play, Disc Player 1.2.0 in Apps/, the menu answered, the controller and the services confirmed. On the owner's player (HYF2GQ4U NAND), 2026-12-10, from this archive: image 9e6448dd of 2.57.10 found by its first blocks, this image written and its first start's check matched 61df8014; the packages chosen on the computer (these and diskOS 1.2.1 and Disco! 2.6.1) installed from the card by the owner in the menu while the installer waited for the console (its answers read not staged); the menu, disc-server 2.57.11, disc-health, disc-network confirmed, diskOS 1.2.1 and Disco! 2.6.1 each started from the menu and confirmed, the owner reported both working",
+  "urls": {
+    "disc-menu-2.57.14.zip": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-menu-2.57.14.zip",
+    "disc-boot-2.57.14-mips.tar.gz": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-boot-2.57.14-mips.tar.gz",
+    "disc-usb-payloads-2.57.14.tar.gz": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-usb-payloads-2.57.14.tar.gz",
+    "disc-health-2.57.14.zip": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-health-2.57.14.zip",
+    "disc-network-2.57.14.zip": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-network-2.57.14.zip",
+    "disc-installer-2.57.14.tar.gz": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-installer-2.57.14.tar.gz"
+  },
+  "image": {
+    "name": "disc-boot-v257-review-only.bin",
+    "bytes": 100663296,
+    "sha256": "61df80143348b7099c861a49207cb4d9ae73e9f1e4613ced66b820dbf294ff7e",
+    "first_blocks_bytes": 262144,
+    "first_blocks_sha256": "e504eb2ffdd2cf1c84d302add31c08f426cf4d93f8ddd98ffa8f10b995d322a7"
+  }
+}
