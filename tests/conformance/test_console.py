@@ -3,6 +3,7 @@ in a shell and answers with its output and a "# " prompt, as the player's consol
 import importlib.util
 import os
 from pathlib import Path
+import select
 import shutil
 import subprocess
 import tempfile
@@ -40,8 +41,42 @@ class StandIn:
                 if not line.strip():
                     os.write(self.master, b'# ')
                     continue
-                done = subprocess.run(['sh', '-c', line.decode()], capture_output=True, env=self.env)
-                os.write(self.master, (done.stdout + done.stderr).replace(b'\n', b'\r\n') + b'# ')
+                buffer = self.execute(line, buffer)
+
+    def execute(self, line, pending):
+        """One line in a shell whose input is the port (as on the player: what the line reads, such as
+        head -c, comes from what follows it) and whose output goes out as it comes."""
+        process = subprocess.Popen(['sh', '-c', line.decode()], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, env=self.env)
+        def out():
+            for chunk in iter(lambda: process.stdout.read1(65536), b''):
+                os.write(self.master, chunk.replace(b'\n', b'\r\n'))
+        writer = threading.Thread(target=out)
+        writer.start()
+        def feed(data):
+            try:
+                process.stdin.write(data)
+                process.stdin.flush()
+            except (BrokenPipeError, ValueError):
+                pass
+        if pending:
+            feed(pending)
+        while process.poll() is None:
+            ready, _, _ = select.select([self.master], [], [], 0.02)
+            if ready:
+                try:
+                    feed(os.read(self.master, 65536))
+                except OSError:
+                    break
+        try:
+            process.stdin.close()
+        except BrokenPipeError:
+            pass
+        writer.join()
+        process.stdout.close()
+        process.wait()
+        os.write(self.master, b'# ')
+        return b''
 
     def close(self):
         self.stopped = True
@@ -59,6 +94,10 @@ class ConsoleTests(unittest.TestCase):
         if not shutil.which('sha256sum'):
             (tools/'sha256sum').write_text('#!/bin/sh\nexec shasum -a 256 "$@"\n')
             (tools/'sha256sum').chmod(0o755)
+        # The player's stty, as BusyBox's answers on the console's tty; the stand-in's input is a pipe.
+        (tools/'stty').write_text('#!/bin/sh\n[ "$1" = -g ] && echo 500:5:bf:8a3b\nexit 0\n')
+        (tools/'stty').chmod(0o755)
+        self.tools = tools
         self.player = StandIn(tools)
         self.addCleanup(self.player.close)
         self.console = console.Console(self.player.port)
@@ -84,15 +123,30 @@ class ConsoleTests(unittest.TestCase):
 
     def test_a_file_reaches_tmp_checked_by_its_digest(self):
         local = self.root/'tool'
-        local.write_bytes(os.urandom(70000))
+        # Every byte value, newlines, Ctrl-U, Ctrl-C and Ctrl-D among them: raw, nothing is taken as a key.
+        local.write_bytes(bytes(range(256)) * 4 + os.urandom(300000))
         remote = f'/tmp/disc-console-test-{os.getpid()}'
         self.addCleanup(lambda: Path(remote).unlink(missing_ok=True))
         sent = self.console.send(local, remote)
         self.assertEqual(Path(remote).read_bytes(), local.read_bytes())
-        self.assertEqual(sent['bytes'], 70000)
-        self.assertFalse(Path(remote + '.b64').exists())
+        self.assertEqual(sent['bytes'], 301024)
+        self.assertFalse(Path(remote + '.part').exists())
+        self.assertEqual(self.console.run('echo after'), ('after', 0), 'the console answers as before')
         with self.assertRaisesRegex(console.ConsoleError, 'under /tmp/ only'):
             self.console.send(local, '/usr/data/tool')
+        with self.assertRaisesRegex(console.ConsoleError, 'under /tmp/ only'):
+            self.console.send(local, "/tmp/a'; rm -rf /")
+
+    def test_a_tty_that_cannot_be_set_raw_takes_base64_lines(self):
+        (self.tools/'stty').write_text('#!/bin/sh\nexit 1\n')
+        local = self.root/'tool'
+        local.write_bytes(os.urandom(20000))
+        remote = f'/tmp/disc-console-b64-{os.getpid()}'
+        self.addCleanup(lambda: Path(remote).unlink(missing_ok=True))
+        self.assertEqual(self.console.send(local, remote)['bytes'], 20000)
+        self.assertEqual(Path(remote).read_bytes(), local.read_bytes())
+        self.assertFalse(Path(remote + '.b64').exists())
+        self.assertFalse(Path(remote + '.part').exists())
 
 
 if __name__ == '__main__':
