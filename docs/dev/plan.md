@@ -15,7 +15,9 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   ([USB diagnostics](usb-boot/usb-diagnostics.md)). In release 2.57.14, on the owner's player
   since 2026-12-10; still to do: a session there that runs past 15 minutes while in use and
   ends 15 minutes after the last command (the card's marker back first: the installer removed
-  it). Whether the ACM gadget's tty is stamped like any tty is the open fact.
+  it). Whether the ACM gadget's tty is stamped like any tty is the open fact. In the same
+  session: `console.py send` raw (2026-12-10) on the player, its speed and a file with every
+  byte value.
 - [ ] The installer and the menu race for the staged packages (owner, 2026-12-10): with
   packages on the card the boot menu does not start stock by itself but waits on its Packages
   screen, so the owner installed them there while the installer waited for the console; each

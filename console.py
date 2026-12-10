@@ -3,7 +3,8 @@
 
 With the card's marker (.disc/dev/usb-console) the player offers a root shell over a USB ACM
 port. This tool finds the port, runs commands and returns their output and exit status, gives
-an interactive shell, sends a file into the player's /tmp with its SHA-256 checked there, and
+an interactive shell, sends a file into the player's /tmp with its SHA-256 checked there (raw, at the
+speed of USB, with the player's tty set raw for it; --base64 for lines of text), and
 reads a summary of facts. It never reads the serial number, the MAC address or tokens, and
 refuses commands that name them. It writes nothing to the player but what it is asked to send
 or run.
@@ -105,22 +106,70 @@ class Console:
                 return body, int(found.group(1))
         raise ConsoleError(f'no answer within {timeout} s to: {command}')
 
-    def send(self, local, remote, chunk=512):
-        """A file into the player at remote (under /tmp), gzipped and in base64 lines, then its SHA-256 checked."""
-        if not remote.startswith('/tmp/') or '..' in remote:
-            raise ConsoleError('files go under /tmp/ only')
+    def send(self, local, remote, raw=True):
+        """A file into the player at remote (under /tmp), its SHA-256 checked there. Raw: the bytes as they
+        are, with the player's tty in raw mode for them (stty raw -echo; head -c), at the speed of USB;
+        should the player's stty refuse, base64 lines as before (about 7 KB/s)."""
+        if not remote.startswith('/tmp/') or '..' in remote or PRIVATE.search(remote) or not re.fullmatch(r'[\w./+-]+', remote):
+            raise ConsoleError('files go under /tmp/ only, named in letters, digits and ./+-_')
         data = Path(local).read_bytes()
         digest = hashlib.sha256(data).hexdigest()
+        if not (raw and self.send_raw(data, remote)):
+            self.send_base64(data, remote)
+        out, status = self.run(f'sha256sum {remote}', timeout=60)
+        if status or not out.strip().startswith(digest):
+            raise ConsoleError(f'the copy on the player does not match: {out.strip()[:80]}')
+        return dict(remote=remote, bytes=len(data), sha256=digest)
+
+    def send_raw(self, data, remote, stall=30):
+        """The bytes through the tty in raw mode; False when the player's tty cannot be set raw (nothing sent)."""
+        nonce = secrets.token_hex(4)
+        part = f'{remote}.part'
+        self.run(f'rm -f {remote} {part}')
+        self.read(0.1)
+        # The markers are printed through %s, so an echo of this line can never match them. head ends after
+        # exactly len(data) bytes; the tty's settings come back before the second marker.
+        self.write(f'{KILL_LINE}if o=$(stty -g) && stty raw -echo; then printf "__disc_ready_%s__\\n" {nonce}; '
+                   f'head -c {len(data)} > {part}; s=$?; stty "$o"; else s=127; fi; '
+                   f'printf "\\n__disc_sent_%s_%s__\\n" {nonce} "$s"\n')
+        ready, sent = f'__disc_ready_{nonce}__', re.compile(rf'__disc_sent_{nonce}_(\d+)__')
+        out, end = '', time.monotonic() + 10
+        while ready not in out and not sent.search(out):
+            if time.monotonic() >= end:
+                raise ConsoleError('no answer from the player to a raw transfer')
+            out += self.read(0.1)
+        if ready not in out:
+            return False
+        view, done = memoryview(data), 0
+        while done < len(data):
+            _, writable, _ = select.select([], [self.fd], [], stall)
+            if not writable:
+                raise ConsoleError(f'the transfer stalled at {done} of {len(data)} bytes; the console needs a new session')
+            try:
+                done += os.write(self.fd, view[done:done + 16384])
+            except BlockingIOError:
+                pass
+        out, end = '', time.monotonic() + 120
+        while not sent.search(out):
+            if time.monotonic() >= end:
+                raise ConsoleError('the player did not confirm the transfer')
+            out += self.read(0.2)
+        if int(sent.search(out).group(1)):
+            raise ConsoleError(f'the player could not write {part}')
+        self.run(f'mv {part} {remote}')
+        return True
+
+    def send_base64(self, data, remote, chunk=512):
+        """The bytes gzipped and in base64 lines, for a tty that cannot be set raw."""
         text = base64.b64encode(gzip.compress(data, mtime=0)).decode()
         staging = f'{remote}.b64'
         self.run(f'rm -f {remote} {staging}')
         for i in range(0, len(text), chunk):
             self.write(f"printf '%s' '{text[i:i + chunk]}' >> {staging}\n")
             self.read(0.05)
-        out, status = self.run(f'base64 -d < {staging} | gunzip > {remote} && rm -f {staging} && sha256sum {remote}', timeout=60)
-        if status or not out.strip().startswith(digest):
-            raise ConsoleError(f'the copy on the player does not match: {out.strip()[:80]}')
-        return dict(remote=remote, bytes=len(data), sha256=digest)
+        out, status = self.run(f'base64 -d < {staging} | gunzip > {remote} && rm -f {staging}', timeout=60)
+        if status:
+            raise ConsoleError(f'the copy on the player could not be unpacked: {out.strip()[:80]}')
 
     def shell(self, echo=True):
         """Keys to the player and its answers back, until Ctrl-]. The player's shell does not echo
@@ -203,6 +252,7 @@ def main():
     s = sub.add_parser('send', help='Send a file into the player\'s /tmp, checked by SHA-256')
     s.add_argument('local')
     s.add_argument('remote')
+    s.add_argument('--base64', action='store_true', help='In base64 lines (about 7 KB/s), not raw')
     sub.add_parser('facts', help='A read-only summary of the player')
     args = parser.parse_args()
     if args.command == 'find':
@@ -229,7 +279,7 @@ def main():
                 console.shell(echo=not args.no_echo)
                 return 0
             if args.command == 'send':
-                print(json.dumps(console.send(args.local, args.remote), indent=2))
+                print(json.dumps(console.send(args.local, args.remote, raw=not args.base64), indent=2))
                 return 0
             print(json.dumps(facts(console), indent=2))
             return 0

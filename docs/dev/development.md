@@ -293,11 +293,22 @@ Ctrl-D at a question stops the run like any refusal, with its report.
 `python3 console.py` works the player's USB console (the card's `.disc/dev/usb-console` marker,
 the cable to this computer): `find` lists the ports, `run` gives each command's output and exit
 status (its end found by a marker of that call), `shell` is interactive (Ctrl-] leaves), `send`
-puts a file into `/tmp` gzipped in base64 lines and checks its SHA-256 there, and `facts` reads
+puts a file into `/tmp` and checks its SHA-256 there, and `facts` reads
 a summary (firmware, boot status, the keys' word, the watchdog's holder, the input devices,
 memory, `/usr/data`, the partitions). It refuses any command that names the serial number, a
 MAC address, a token or a raw partition. `tests/conformance/test_console.py` runs it against a
-pseudo-terminal whose other end is a shell. The port runs raw at 115200 8N1, and the player's
+pseudo-terminal whose other end is a shell, each line's input the port, as on the player.
+
+`send` sends the bytes as they are: one line sets the player's tty raw (`stty raw -echo`, BusyBox
+has it, and the console's shell has the tty itself), prints a marker of this call, takes exactly
+the file's length with `head -c` into `<file>.part`, sets the tty back and prints a second marker
+with `head`'s status; then the part is renamed and its SHA-256 compared. Raw, no byte is a key
+(Ctrl-C, Ctrl-U, newlines go through), and the speed is the USB's, not a line's (discfw's
+`scripts/disc-sh --push` does the same and reports about 16 MB/s, read 2026-12-10). Should
+`stty` refuse, nothing is sent raw and the file goes as before, gzipped in base64 lines of 512
+characters (about 7 KB/s; `--base64` asks for that). A transfer stalled for 30 s leaves the tty
+raw with `head` waiting: the session is then lost until its idle limit or a reboot. The names
+it writes are only under `/tmp/`, in letters, digits and `./+-_`. The port runs raw at 115200 8N1, and the player's
 shell wants each line ended with `\n`.
 
 ## The image and its guest
