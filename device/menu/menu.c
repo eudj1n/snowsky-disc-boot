@@ -7,7 +7,7 @@
    touch), changes what boot keeps through the boot program's commands ($DISC_BOOT_PROGRAM), answers
    in $DISC_BOOT_RUN/choice and hands over to the UI launcher in its own process. Everything it opens
    closes on that exec. While boot installs (a start with Play, or an installation it asked for) it
-   shows the installation and asks nothing; the power key held answers "poweroff". */
+   shows the installation and asks nothing; the power key held answers "poweroff" once it is let go. */
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE
 #include "boot_util.h"
@@ -99,7 +99,7 @@ static long deadline, countdown_ms = COUNTDOWN_MS;
 #define CONFIRM_MS 5000
 /* boot's installation ($DISC_BOOT_STATUS/install.json), the power key's answer, and the boot program
    the menu asks (an installation runs while the menu shows it). */
-static int installing, inst_done, inst_total, off;
+static int installing, inst_done, inst_total, off, off_pending;
 static pid_t installer = -1;
 static const char *program;
 static long gone_at = -1;
@@ -624,13 +624,20 @@ static void in_use(void) {
 
 static void key(int code, int value) {
     fprintf(stderr, "disc-menu: key 0x%x %d\n", code, value);
-    if (value == 0) { let_go(code); return; }
+    /* The power key's hold answers at its release: a player switched off while Power is still held
+       can start again at once (discfw's HARDWARE.md, "Mask-ROM mode and the power button"). The
+       kernel sends the hold's own code (0x108) again with value 0 when the key is let go. */
+    if (value == 0) {
+        if (code == CODE_POWER_HOLD && off_pending) off = 1;
+        let_go(code);
+        return;
+    }
     if (value != 1 || is_held(code) || installing || installer > 0 || screen == SCREEN_GONE) return;
     if (recovery_start && is_play(code) && (answerable_at < 0 || now_ms() - answerable_at < RECOVERY_RELEASE_MS)) {
         fprintf(stderr, "disc-menu: Play's release after the recovery, not an answer\n");
         return;
     }
-    if (code == CODE_POWER_HOLD) { off = 1; return; }
+    if (code == CODE_POWER_HOLD) { off_pending = 1; return; }
     counting = 0;
     build_rows();
     if (code == CODE_VOLUME_UP && selected > 0) selected--;

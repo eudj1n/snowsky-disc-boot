@@ -138,9 +138,15 @@ only through USB Boot; everything above it becomes files.
     answers them with its standby and its power-off (`poweroff -f`), as
     snowsky-disc-qemu reads stock's UI. While the menu asks, neither stock's
     UI nor its player runs, so only the menu can answer the hold ("The
-    menu's turn"). The hold has not been seen on the device yet, and the
-    emulator does not model it (the guest stops). A power key held for about
-    ten seconds switches the player off in hardware.
+    menu's turn"). The kernel reports a hold when it detects it (value 1),
+    repeats it about every 40 ms and sends the hold's own code with value 0 at
+    the real release; a power-off while Power is still held can start the
+    player again at once, and a hold of about 6 s with no USB cable resets
+    the RTC (discfw's [`docs/HARDWARE.md`](https://github.com/olegantonyan/discfw/blob/main/docs/HARDWARE.md)
+    and [`docs/STOCK_KERNEL.md`](https://github.com/olegantonyan/discfw/blob/main/docs/STOCK_KERNEL.md),
+    "Buttons", read 2026-12-10). Our own reading on the device is still to
+    come, and the emulator does not model it (the guest stops). A power key
+    held for about ten seconds switches the player off in hardware.
   - Idle: 71 of 117 MiB available, no swap; `mq_ui` 16 MiB resident (24 at
     its peak), `mq_player` 9 (12).
   - `/usr/data` (UBIFS on the 83 MiB `userdata` partition) had 58 MiB free
@@ -631,7 +637,9 @@ menu's `stock` entry is stock's UI with the controller and the services running.
   menu opened must close on that exec (`O_CLOEXEC`), its hold of `event0`
   with it.
 - The menu answers `{"ui": "poweroff"}` for the power key held (code
-  `0x108` from `event0`; owner, 2026-10-06), never while boot installs:
+  `0x108` from `event0`; owner, 2026-10-06) once it is let go (the hold's
+  release; owner, 2026-12-10), never while boot installs, and not for a hold
+  that began before the menu started:
   boot syncs the disks and switches the player off as stock's UI does
   (`poweroff -f`, no init scripts). The menu writes each key's code to its
   output.
