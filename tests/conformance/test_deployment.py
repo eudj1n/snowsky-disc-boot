@@ -103,7 +103,7 @@ class DeploymentTests(unittest.TestCase):
 
     def payload(self):
         usb = dict(sd_mount='/selected/card', sd_source='/dev/selected1', udc='controller',
-                   startup_seconds=30, session_seconds=900,
+                   startup_seconds=30, idle_seconds=900, session_seconds=14400,
                    boot_report=dict(delay_seconds=0, wait_seconds=1, max_bytes=16384))
         return candidate.payload({'version': '2.57'}, usb, self.elf(), self.elf())
 

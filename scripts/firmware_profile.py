@@ -109,8 +109,11 @@ def load_usb_profile(profile, directory=PROFILES):
                 and '..' not in value and len(value) < 200, f'Invalid USB {key}')
     require(isinstance(p.get('udc'), str) and re.fullmatch('[a-zA-Z0-9_.-]+', p['udc'])
             and len(p['udc']) < 200, 'Invalid UDC')
-    for key, maximum in (('startup_seconds', 120), ('session_seconds', 900)):
+    # The console's session ends after idle_seconds without use, and after session_seconds
+    # however busy (owner, 2026-12-08): a forgotten console closes, a long job does not.
+    for key, maximum in (('startup_seconds', 120), ('idle_seconds', 900), ('session_seconds', 14400)):
         require(positive(p.get(key)) and p[key] <= maximum, f'Invalid USB {key}')
+    require(60 <= p['idle_seconds'] < p['session_seconds'], 'Invalid USB idle_seconds')
     report = p.get('boot_report')
     require(isinstance(report, dict) and set(report) == {'delay_seconds', 'wait_seconds', 'max_bytes'},
             'Missing boot report policy')

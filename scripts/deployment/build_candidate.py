@@ -322,7 +322,7 @@ case "${{1:-}}" in
     /bin/sh /{BOOT_REPORT} >/run/disc-boot-report.log 2>&1 &
     (
       printf 'usb hook entered\\n'
-      /{CONSOLE} --sd-mount {profile['sd_mount']} --sd-source {profile['sd_source']} --udc {profile['udc']} --startup-seconds {profile['startup_seconds']} --session-seconds {profile['session_seconds']}
+      /{CONSOLE} --sd-mount {profile['sd_mount']} --sd-source {profile['sd_source']} --udc {profile['udc']} --startup-seconds {profile['startup_seconds']} --idle-seconds {profile['idle_seconds']} --session-seconds {profile['session_seconds']}
       rc=$?
       printf 'usb helper exit=%s\\n' "$rc"
     ) >/run/disc-usb.log 2>&1 &
@@ -596,7 +596,7 @@ def assemble(ota, console, boot, out, scratch, profile, writer, reader=None):
                   artifacts={p.name:dict(bytes=p.stat().st_size,sha256=digest(p)) for p in (candidate,recovery)},
                   usbDiagnostic=dict(profileSha256=fingerprint(usb),native=console_native,
                                      marker='.disc/dev/usb-console',optInRequired=True,
-                                     physicalQualified=False,sessionSeconds=usb['session_seconds'],
+                                     physicalQualified=False,idleSeconds=usb['idle_seconds'],sessionSeconds=usb['session_seconds'],
                                      bootReport=dict(usb['boot_report'],marker='.disc/dev/boot-report',
                                                      output='.disc/dev/boot-report.txt',
                                                      scriptSha256=digest(tree/BOOT_REPORT))),

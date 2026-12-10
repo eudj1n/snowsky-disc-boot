@@ -24,9 +24,14 @@ The reviewed USB profile is `firmware/usb/v2.57.json`, tied to the selected main
 profile's exact rootfs hash. It supplies the card source/mount, UDC, readiness and
 session budgets and stock binary/script fingerprints. Another release needs its
 own reviewed USB profile; there is no implicit inheritance or runtime version
-check. Current values are `/dev/mmcblk0p1`, `/tmp/sdcard`, `13500000.otg_new`, 90 seconds
-and 900 seconds (the startup was 30 s until 2026-10-06: stock's player, which mounts the card,
-waits up to 60 s for the boot menu's choice, and the console gave up before it). Stock also supports an unpartitioned card; this initial profile
+check. Current values are `/dev/mmcblk0p1`, `/tmp/sdcard`, `13500000.otg_new`, a startup of
+90 seconds, an idle limit of 900 seconds and a session limit of 14400 seconds (the startup was
+30 s until 2026-10-06: stock's player, which mounts the card, waits up to 60 s for the boot
+menu's choice, and the console gave up before it). Until 2026-12-08 the session had a fixed
+900 seconds however busy it was: the transfers of a long test (a 2 MB binary takes about five
+minutes at the console's 7 KB/s) used most of it, and the session closed under a running job,
+which only a reboot brings back. Now idle seconds without use end it (at most 900, at least 60)
+and the session limit bounds it in any case (at most 4 hours; owner, 2026-12-08). Stock also supports an unpartitioned card; this initial profile
 deliberately admits only the partitioned layout.
 
 The [first physical boot report](../observations/boot-report-observation.md) established the
@@ -90,8 +95,13 @@ bootstrap or permission to connect/flash the owner's device.
    The console admits arbitrary local root commands; it is engineering access,
    not the read-only browser API or consumer authentication.
 5. The card mounted without the marker, USB disconnect/unbind, another gadget,
-   termination signal, shell exit, explicit stop or the session deadline ends the
-   session. A card that is only unmounted does not (2026-10-06): stock's player
+   termination signal, shell exit, explicit stop, the idle limit or the session limit
+   ends the session. Use is read from the terminal's inode: the kernel stamps a tty's
+   access time on every read and its modification time on every write, in steps of
+   8 seconds (`tty_update_time`, Linux 4.4), so a person typing or `console.py` running
+   commands keeps the session, while a job left running in the background with its output
+   in a file does not; the supervisor never reads the bytes. The log names the end:
+   `session idle`, `session limit reached`, `revoked`. A card that is only unmounted does not (2026-10-06): stock's player
    unmounts and mounts it again at every start of the pair, which is when a session
    matters most.
    The supervisor polls every 100 ms, allows two seconds for child termination

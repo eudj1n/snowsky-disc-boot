@@ -41,10 +41,10 @@ class UsbConsoleTests(unittest.TestCase):
             except subprocess.TimeoutExpired:
                 proc.kill();proc.communicate(timeout=3)
 
-    def start(self, session=10, udc='controller', cwd=None):
+    def start(self, session=10, udc='controller', cwd=None, idle=None):
         proc = subprocess.Popen([str(FIXTURE), '--fixture-root', str(self.root),
             '--sd-mount', '/tmp/sdcard', '--sd-source', '/dev/mmcblk0p1', '--udc', udc,
-            '--startup-seconds', '1', '--session-seconds', str(session)],
+            '--startup-seconds', '1', '--idle-seconds', str(idle or session), '--session-seconds', str(session)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
         self.processes.append(proc)
         return proc
@@ -168,8 +168,32 @@ class UsbConsoleTests(unittest.TestCase):
                 if trigger == 'stock':self.assertTrue((self.base/'uac_demo').is_dir())
 
     def test_session_deadline_and_signal_stop(self):
-        proc = self.start(session=1);self.running(proc);self.finished(proc)
+        proc = self.start(session=1);self.running(proc)
+        self.assertIn(b'session limit reached', self.finished(proc))
         proc = self.start();self.running(proc);proc.terminate();self.finished(proc)
+
+    def test_activity_keeps_the_session_and_silence_ends_it(self):
+        # The kernel stamps the tty on use; the fixture stamps the PTY by hand, a second at a time.
+        tty = os.ttyname(self.slave)
+        proc = self.start(idle=2, session=30);self.running(proc)
+        stamp = int(time.time())
+        end = time.monotonic()+4
+        while time.monotonic() < end:
+            stamp += 1;os.utime(tty, (stamp, stamp));time.sleep(.5)
+            self.assertIsNone(proc.poll(), 'ended while in use')
+        began = time.monotonic()
+        self.assertIn(b'session idle', self.finished(proc))
+        # Two idle seconds, then up to three to stop the shell (stop_child).
+        self.assertLess(time.monotonic()-began, 5.5)
+
+    def test_idle_beyond_session_or_missing_is_refused(self):
+        for extra in (['--idle-seconds', '5', '--session-seconds', '2'], ['--session-seconds', '2'],
+                      ['--idle-seconds', '901', '--session-seconds', '1000'], ['--idle-seconds', '1', '--session-seconds', '14401']):
+            with self.subTest(extra=extra):
+                proc = subprocess.run([str(FIXTURE), '--fixture-root', str(self.root), '--sd-mount', '/tmp/sdcard',
+                    '--sd-source', '/dev/mmcblk0p1', '--udc', 'controller', '--startup-seconds', '1', *extra],
+                    capture_output=True, timeout=5)
+                self.assertEqual(proc.returncode, 2)
 
     def test_partial_setup_failure_removes_only_owned_objects(self):
         (self.root/'run/disc-usb.fail-attribute').touch()

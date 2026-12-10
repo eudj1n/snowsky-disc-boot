@@ -7,6 +7,13 @@ files on the [releases page](https://github.com/eudj1n/snowsky-disc-boot/release
 Entries stay short; why is in the developer documents (`docs/dev/`), how in
 the commits.
 
+## Unreleased
+
+- The USB console (for development, with its card marker) stays open while it is
+  used: it closes after 15 minutes without use, and after 4 hours in any case.
+  Before, it closed 15 minutes after the start however busy it was, and only a
+  restart of the player brought it back.
+
 ## [2.57.13] — 2026-10-22
 
 - The installer's catalog offers diskOS 1.2.1 (1.2.0 before) and, new, diskOS
