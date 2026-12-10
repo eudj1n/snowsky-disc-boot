@@ -106,6 +106,59 @@ a recipe change.
   broken update giving way to the confirmed one. Neither has run on a player
   from the catalog yet; Disco!'s author released 2.6.1 untried on a Disc.
 
+## Upstream since the catalog's versions (read 2026-12-08)
+
+Read from the release notes, the sources and the strings of the bare `mq_ui`
+assets; nothing of it has run under boot yet. The catalog stays at 1.2.1 and
+2.6.1 until FiiO's V2.68 is public ([plan](../plan.md)): the next entries are
+accepted on that firmware's profile, not on 2.57's.
+
+| | diskOS 1.2.3 (2026-11-19) | diskOS Disco! 3.7.2 (2026-11-28) |
+| --- | --- | --- |
+| Bare `mq_ui` | `diskos-ota-mq_ui`, 6,599,064 B, `059c03c9…` | `mq_ui`, 8,111,948 B, `9fc56e3c…`; also the root member of `diskos-disco-3.7.2-complete.zip` (3,611,002 B) |
+| The boot record | `/tmp/.diskos_boot_select` read as before; `payload/S96diskos_select` unchanged since 1.2.1 | the same; `S96diskos_select` unchanged since 2.6.1 |
+| Licence | the installer and tools moved to GPL-3.0-or-later (earlier releases stay MIT, `NOTICE.md`); the UI was GPL already | unchanged |
+
+What changes for the package, should a recipe take them:
+
+- diskOS 1.2.2 removed the "Player didn't respond" on its splash (startup
+  commands wait for the player's answer, its issue #29): the 2 s seen on the
+  guest under 1.2.1 (2026-10-22, [plan](../plan.md)).
+- diskOS 1.2.3's app update "includes the matching cover helper": the binary
+  carries `%s/.diskos-artdec-XXXXXX`, so it seems to unpack `diskos-artdec`
+  itself, which would close the missing `/opt/diskos/bin/diskos-artdec`
+  above. To be seen on a guest.
+- Features its notes mark "Requires a full flash" live in diskOS's image, not
+  in `mq_ui`, and stay absent under boot: the device name
+  (`/opt/diskos/network-names-v1`), the boot script's update handling, the
+  image's minimum update epoch. User notes should say so.
+- Disco! 3.4.0 adds aptX (experimental): BlueALSA with libfreeaptx embedded
+  in `mq_ui`, unpacked to `/usr/data/diskos-aptx/` (writable under boot; the
+  binary also names `/opt/diskos/libexec/aptx/bluealsa`). Only a player can
+  show whether it runs: the emulator has no Bluetooth.
+- Disco! 3.0.0's "usb-c out" drives stock's own USB host mode (below), with
+  no helper of its own.
+- Both still name `/opt/diskos/bin` (the card guard) and the UDC paths of
+  stock's gadgets (`storage_demo`, `uac_demo`).
+
+### Stock's USB host mode, as Disco! drives it
+
+Disco!'s `ui/modes.c` (v3.7.2) records, from its disassembly of stock V2.57's
+`mq_ui` and `mq_player`, that stock's Working Mode has a "USB AUDIO" output
+with the DISC as the USB host:
+
+- `0666000C0003`: the player's out device 3, `USB_HOST` (6 is the analog
+  output, 4 SPDIF); the player closes and re-inits its output;
+- `0642000C0005`: the host request (`0642 0` drops it);
+- `0657000C0008`: the work mode back to LOCALPLAYER, without which the player
+  stays in NO_WORK_MODE.
+
+The USB DAC enumerates after the request, as ALSA card 1
+(`/proc/asound/card1/usbid`); before that the player plays into a silent
+`USB_HOST_NULL` sink, so Disco! waits for the card and sends the out device
+again. What `0642 5` does underneath (the dwc2 role, the Type-C controller,
+VBUS) is not read yet: an open item of the [plan](../plan.md).
+
 ## Updating an entry
 
 1. `gh release view <tag> -R <repo> --json assets` and the release's

@@ -131,6 +131,34 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   `enable_network all`, their own "Forget This Network"; disc-network would
   remove them and, out of reach, replace the list with one).
 
+- FiiO's V2.68 (main OS 268, recovery 18): FiiO's catalog offers it only
+  from 267 (2026-12-07; the emulator's [issue #70](https://github.com/eudj1n/snowsky-disc-qemu/issues/70) watches for a route from
+  257). Heavy work that a new firmware would redo waits for it (owner,
+  2026-12-08): the catalog's next diskOS and Disco! (1.2.3 and 3.7.2 read,
+  [packages/diskos.md](packages/diskos.md#upstream-since-the-catalogs-versions-read-2026-12-08)),
+  accepted on the new profile once their projects run on V2.68; the kernel's
+  SPI NAND vendor table and the SPL reviewed for new chips
+  ([player variants](firmware/player-variants.md)) before the writer below.
+
+- The writer's verify reading the ECC status (2026-12-08): `my_write5`
+  compares each page's data but not the chip's C0, so an uncorrectable page
+  is found by the first start's check, not retried by the writer. diskOS
+  1.2.3's fix decodes the GigaDevice status for every chip, which misreads
+  the XTX XT26G02C (its base gate does the same since 1.2.0, likely the
+  E320 of diskOS's issues [#40](https://github.com/b0hemia/diskos/issues/40) and [#56](https://github.com/b0hemia/diskos/issues/56)) ([writer review](installer/deployment-writer-review.md#the-verifys-ecc-status-diskos-123-reviewed-2026-12-08)):
+  not to be taken as it is. With the measured writer below, our build would
+  decode C0 by the chip the identity session found (`firmware/chips/<id>.json`,
+  `ecc`), refuse what the stock driver refuses, and be accepted by a write on
+  each chip's player.
+
+- The DISC as a USB host (2026-10-20, paused): stock V2.57 already has a host
+  mode, its Working Mode's "USB AUDIO" (`0666 3`, `0642 5`, `0657 8` to the
+  player, [packages/diskos.md](packages/diskos.md#stocks-usb-host-mode-as-disco-drives-it)).
+  Next, offline from the firmware's rootfs: what `0642 5` does underneath
+  (the dwc2 role switch, the aw35615 Type-C controller, the sgm41513's OTG
+  5 V), on the firmware current then, rather than writing the role or the
+  controller's `control` by hand on the player.
+
 - An update of the image by the running system from the card (owner,
   2026-10-08): FiiO's own update takes about 2 minutes, ours over USB Boot
   about 10. The new rootfs would be written on the player as FiiO's recovery
