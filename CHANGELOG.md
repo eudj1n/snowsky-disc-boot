@@ -13,6 +13,10 @@ the commits.
   held, not while you still hold it: a player switched off with the key still
   down can start again at once.
 
+- The installer will not drive the player while diskOS's installer or
+  discfw's flasher does: it takes the same lock as they do and stops at its
+  start, naming them.
+
 ## [2.57.14] — 2026-12-10
 
 - The installer offers DISC server 2.57.11 with Disc Player 1.2.0:

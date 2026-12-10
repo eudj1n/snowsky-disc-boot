@@ -25,6 +25,15 @@ The writer starts at primary-rootfs block 80 and scans only its profiled range;
 bootloader, kernel, recovery pair, `ota`, MAC/calibration and userdata remain
 outside its write scope. Bad blocks are discovered afresh, never hard-coded.
 
+One program at a time drives the player: a run that does (not `--dry-run`,
+`--simulate`, `--guest` or `--packages`) takes, before its checks and for its
+whole length, the run-lock diskOS's installer and discfw's flasher take, an
+exclusive `flock` on the fixed path `/tmp/diskos-installer.lock`
+(`scripts/installer/runlock.py`; diskOS's `diskos_installer/__main__.py`,
+discfw's `flasher-app/crates/core/src/platform/lock.rs`, read 2026-12-10).
+Held by another, the run stops and names them. Both of them take a global
+mutex on Windows, a host this installer does not run on.
+
 Before proposing the first write:
 
 1. Require the reviewed static boot assessment for the actual captured SPL and

@@ -34,6 +34,10 @@ back](way-back.md) returns the player to stock.
    python3 install.py
    ```
 
+   Close diskOS's installer or discfw's flasher first: only one program may
+   drive the player at a time, and the installer stops at its start while one
+   of them runs (they take the same lock).
+
 2. The installer asks for the folder of FiiO's update and builds the new
    system (about a minute). It offers the packages: the menu, the server,
    disc-health, disc-network and Disc Player are ticked; they come with the
