@@ -77,6 +77,48 @@ class InstallerTests(unittest.TestCase):
         report = json.loads((self.root/'run/report.json').read_text())
         return result, report
 
+    def test_one_program_at_a_time_on_the_player(self):
+        """The run-lock diskOS's installer and discfw's flasher take: a held lock stops a run that drives the
+        player before anything, the guest's and a dry run take none, and the lock goes with the run."""
+        import argparse
+        import fcntl
+        import io
+        from unittest import mock
+        from installer import flow, runlock, tui
+        path = str(self.root/'installer.lock')
+        args = argparse.Namespace(dry_run=False, yes=True, plain=True, ota=None, image=str(self.image), emulator=None, card=None,
+                                  package=None, app=None, packages_from=[str(self.local)], download=False, work=str(self.root/'run'),
+                                  catalog=str(self.catalog), simulate=None, simulate_small=False, fault=None, restore=False, guest=False,
+                                  diskos=None, libusb=None)
+        with mock.patch.object(runlock, 'PATH', path):
+            held = os.open(path, os.O_CREAT | os.O_RDONLY, 0o644)
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                installer = flow.Installer(args, tui.Screen(look='plain', stream=io.StringIO()))
+                with mock.patch.object(installer, 'check', side_effect=AssertionError('checked while another installer runs')):
+                    self.assertEqual(installer.run(), 1)
+                self.assertIn('Another installer is using the player', installer.report['status'])
+                dry = argparse.Namespace(**dict(vars(args), dry_run=True))
+                installer = flow.Installer(dry, tui.Screen(look='plain', stream=io.StringIO()))
+                with mock.patch.object(installer, 'check', side_effect=flow.Stop('checked')):
+                    installer.run()
+                self.assertEqual(installer.report['status'], 'stopped: checked', 'a dry run drives no player and takes no lock')
+            finally:
+                os.close(held)
+            installer = flow.Installer(args, tui.Screen(look='plain', stream=io.StringIO()))
+            def check():
+                with self.assertRaises(runlock.Busy):
+                    runlock.RunLock().__enter__()
+                raise flow.Stop('checked')
+            with mock.patch.object(installer, 'check', side_effect=check):
+                installer.run()
+            self.assertEqual(installer.report['status'], 'stopped: checked', 'held for the run')
+            with runlock.RunLock():
+                pass            # released when the run ended
+            os.symlink(path, str(self.root/'link.lock'))
+            with self.assertRaises(runlock.Busy):
+                runlock.RunLock(str(self.root/'link.lock')).__enter__()
+
     def test_a_dry_run_stages_into_its_own_folder(self):
         result, report = self.install('--dry-run', '--yes')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

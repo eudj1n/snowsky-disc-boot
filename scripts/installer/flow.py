@@ -22,6 +22,7 @@ from installer import card as cards
 from installer import device as devices
 from installer import guest as guests
 from installer import tui
+from installer import runlock
 from installer import usbboot
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1008,7 +1009,14 @@ class Installer:
 
     def run(self):
         self.work.mkdir(parents=True, exist_ok=True)
+        lock = None
         try:
+            # A run that drives the player takes the run-lock diskOS's installer and discfw's flasher take.
+            if not (self.packages_only or self.args.dry_run or self.args.simulate or self.args.guest):
+                try:
+                    lock = runlock.RunLock().__enter__()
+                except runlock.Busy as busy:
+                    raise Stop(str(busy)) from None
             self.check()
             if self.packages_only:
                 folders, apps = self.packages()
@@ -1043,6 +1051,8 @@ class Installer:
             self.report['status'] = 'stopped: interrupted'
             self.say('Stopped', ['Interrupted. Nothing was retried; the run\'s report is ' + str(self.work/'report.json') + '.'], tui.ACCENT)
         finally:
+            if lock is not None:
+                lock.__exit__()
             if self.guest is not None:
                 # Disposable: the stack goes, the report keeps what it showed.
                 self.guest.down()
