@@ -31,6 +31,7 @@ def validate_profile(p,base,policy):
     require(p.get('writes_admitted') is False,'Offline review cannot admit writes')
     require(type(p.get('boot_bytes')) is int and p['boot_bytes']==policy['profile']['partitions'][0]['size']
             and (sha(p.get('boot_sha256')) or boot_images(p)),'Invalid reviewed boot image')
+    boot_builds(p)
     require(p.get('selector_read_bytes')==128 and p.get('selector_storage_bytes')==256,
             'Unreviewed selector read/storage contract')
     prefix=p.get('secondary_prefix');tokens=p.get('accepted_tokens')
@@ -61,6 +62,47 @@ def boot_images(p):
     if isinstance(images,str): return {images} if sha(images) else set()
     return set(images) if isinstance(images,dict) and images and all(
         sha(k) and isinstance(v,str) and v for k,v in images.items()) else set()
+
+
+MONTHS=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')
+DATE=re.compile(rb'(%s) ([0-3][0-9]) (20[0-9][0-9]) - ([0-2][0-9]):([0-5][0-9]):([0-5][0-9])'%'|'.join(MONTHS).encode())
+
+
+def boot_builds(p):
+    """Other builds of the reviewed SPL (2026-12-10; bootloader-review.md): the owner's two players' images
+    differ only in the build date string and the header's two bytes beside it, so a third player's build of
+    the same source is known by the image with those bytes zeroed (masked_sha256) and a well-formed date in
+    place. None when the profile names no such rule."""
+    rule=p.get('boot_builds')
+    if rule is None: return None
+    require(isinstance(rule,dict) and set(rule)=={'masked_sha256','header_bytes','date_offset','date_bytes','note'}
+            and sha(rule['masked_sha256']) and isinstance(rule['note'],str) and rule['note']
+            and isinstance(rule['header_bytes'],list) and 1<=len(rule['header_bytes'])<=4
+            and all(type(x) is int and 0<=x<16 for x in rule['header_bytes'])
+            and rule['date_bytes']==22 and type(rule['date_offset']) is int
+            and 2048<=rule['date_offset']<=p['boot_bytes']-rule['date_bytes'],'Invalid reviewed boot builds')
+    return rule
+
+
+def masked_build(image,rule):
+    """The image with the bytes a build changes zeroed, and the build's date; None if the date is not one."""
+    at,n=rule['date_offset'],rule['date_bytes']
+    date=bytes(image[at:at+n])
+    if not DATE.fullmatch(date) or not image[at-13:at]==b'SPL 2013.07 (' or image[at+n:at+n+1]!=b')':
+        return None
+    masked=bytearray(image)
+    for x in rule['header_bytes']: masked[x]=0
+    masked[at:at+n]=bytes(n)
+    return digest(bytes(masked)),date.decode()
+
+
+def known_build(image,profile):
+    """(how the image is known, its build date or None): one of the reviewed images, or another build of
+    the reviewed SPL by the profile's rule; refused otherwise."""
+    if digest(image) in boot_images(profile): return 'reviewed',None
+    rule=boot_builds(profile);found=rule and masked_build(image,rule)
+    require(bool(found) and found[0]==rule['masked_sha256'],'Unreviewed bootloader bytes; repeat RE before acceptance')
+    return 'build-of-reviewed',found[1]
 
 
 def load_bootloader(base,policy,directory=PROFILES):
@@ -113,8 +155,8 @@ def assess(path,nonce,base,reader,policy,profile):
             image+=data[:main]
         ota_good,ota_bad=markers(ota)
         require(not stream.read(1),'Extra boot records')
-    require(len(image)==profile['boot_bytes'] and digest(image) in boot_images(profile),
-            'Unreviewed bootloader bytes; repeat RE before acceptance')
+    require(len(image)==profile['boot_bytes'],'Unreviewed bootloader bytes; repeat RE before acceptance')
+    boot_known,boot_date=known_build(bytes(image),profile)
     table=boot.ram.review_partitions(metadata,page['kernel'],page['chip'],page['writer'])
     parts=table['partitions']
     for expected in policy['profile']['partitions']:
@@ -144,7 +186,8 @@ def assess(path,nonce,base,reader,policy,profile):
     route=profile[route_name]
     return dict(status='offline-boot-selection-reviewed',firmware_version=base['version'],
         firmware_sha256=fingerprint(base),bootloader_profile_sha256=fingerprint(profile),
-        boot_policy_sha256=fingerprint(policy),boot_sha256=digest(image),metadata_sha256=digest(metadata),
+        boot_policy_sha256=fingerprint(policy),boot_sha256=digest(image),boot_known=boot_known,
+        **({'boot_build_date':boot_date} if boot_date else {}),metadata_sha256=digest(metadata),
         capture_sha256=capture.hexdigest(),nonce_hex=nonce.hex(),records=sequence-1,ecc_histogram=hist,
         boot_good_blocks=list(boot_good),ota_good_blocks=list(ota_good),ota_bad_blocks=ota_bad,
         selector_block=block,selector_page=block*ppb,selector_sha256=digest(raw),selector_token=token,

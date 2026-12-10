@@ -140,6 +140,34 @@ class BootReviewTests(unittest.TestCase):
         self.assertEqual(sorted(mine['boot_sha256']),['389703052c38dc279187a98e7a61094fd7f5c1d3103e8b929f2b11c69a68ae5a',
                                                        'e307af01bd42eec743308cbc97936b1b74fc7c2c3ef488c8bf5ce8bb4b8d67bc'])
 
+    def test_another_build_of_the_reviewed_spl_is_known_by_its_masked_digest(self):
+        """A third player's SPL, built from the same source on another day (2026-12-10): its date string and the
+        header's two bytes beside it differ from the reviewed images, the rest is the same; a well-formed date
+        is required in place, and any other changed byte is refused."""
+        at=0x381d
+        self.image[at-13:at+23]=b'SPL 2013.07 (Jan 09 2026 - 15:02:40)'
+        self.profile['boot_sha256']=review.digest(bytes(self.image))
+        rule=dict(masked_sha256='0'*64,header_bytes=[9,15],date_offset=at,date_bytes=22,note='the same SPL')
+        rule['masked_sha256']=review.masked_build(bytes(self.image),rule)[0]
+        self.profile['boot_builds']=rule
+        self.fixture();self.assertEqual(self.assess()['boot_known'],'reviewed')
+        reviewed=bytes(self.image)
+        self.image[at:at+22]=b'Dec 31 2026 - 23:59:59';self.image[9]^=0x55;self.image[15]^=0x0f;self.fixture()
+        result=self.assess()
+        self.assertEqual((result['boot_known'],result['boot_build_date']),('build-of-reviewed','Dec 31 2026 - 23:59:59'))
+        self.assertEqual(result['boot_sha256'],review.digest(bytes(self.image)))
+        for offset,value in ((10,1),(0x2000,0),(at,ord('X')),(at+3,ord('-')),(at+21,ord('a')),(at+22,ord(']')),(at-2,ord('8'))):
+            altered=bytearray(self.image);altered[offset]=value;self.image=altered;self.fixture()
+            with self.subTest(offset=hex(offset)),self.assertRaisesRegex(ValueError,'Unreviewed bootloader bytes'):self.assess()
+            self.image=bytearray(reviewed);self.image[at:at+22]=b'Dec 31 2026 - 23:59:59'
+        for change in (dict(date_bytes=21),dict(header_bytes=[16]),dict(header_bytes=[]),dict(masked_sha256='x'),
+                       dict(date_offset=100),dict(note=''),dict(extra=1)):
+            self.profile['boot_builds']=dict(rule,**change)
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'Invalid reviewed boot builds'):self.assess()
+        self.profile['boot_builds']=rule
+        mine=json.loads((Path(__file__).resolve().parents[2]/'firmware/bootloaders/v2.57.json').read_text())
+        self.assertEqual(mine['boot_builds']['masked_sha256'],'cc0e9a59d993327661c735f0f03a62b346f91e071131a5f8f8a5944814a279e0')
+
     def test_future_profile_selection_and_review_binding(self):
         base=copy.deepcopy(self.base);base['version']='9.99';p=copy.deepcopy(self.profile)
         p.update(version='9.99',firmware_sha256=review.fingerprint(base))

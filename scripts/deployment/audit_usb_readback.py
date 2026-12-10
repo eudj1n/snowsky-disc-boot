@@ -40,11 +40,12 @@ main=[];framed=[];hist=[0]*16;observed_pages=[]
 for i in range(len(raw)//4476):
  request=raw[i*4476:i*4476+48];b=raw[i*4476+48:(i+1)*4476];w=struct.unpack_from('<19I',b);page=w[10]
  assert request==struct.pack('<3I16s5I',0x3151524e,1,2,nonce,i+1,page,0,0,0)
- assert w[:4]==(0x3153524e,1,0x454e4f44,0) and b[16:32]==nonce and w[8:10]==(i+1,2) and w[11]==2176
- assert w[12]==zlib.crc32(b[76:2252]) and not any(b[2252:])
+ n=policy['main_bytes']+policy['oob_bytes']    # 2048 and the chip's spare: 128, or 64 (2026-12-10)
+ assert w[:4]==(0x3153524e,1,0x454e4f44,0) and b[16:32]==nonce and w[8:10]==(i+1,2) and w[11]==n
+ assert w[12]==zlib.crc32(b[76:76+n]) and not any(b[76+n:])
  assert 0<w[13]<0xffffff and w[13]&policy['id_mask']==policy['expected_id'] and w[15]&policy['feature_mask']==policy['feature_value'] and not w[16]&1
  ecc=(w[16]&policy['ecc_mask'])>>policy['ecc_shift'];assert ecc in (0,1) and policy['ecc_admitted']>>ecc&1 and 2<=w[17]<=2*reader['nand_polls'] and w[18]==w[17]+8
- hist[ecc]+=1;main.append(b[76:2252]);framed.append(b);observed_pages.append(page)
+ hist[ecc]+=1;main.append(b[76:76+n]);framed.append(b);observed_pages.append(page)
 good=[];bad=[]
 for i,block in enumerate(range(first,end)):
  a,b=main[2*i:2*i+2];assert a[:2048]==b[:2048] and a[2048]==b[2048]

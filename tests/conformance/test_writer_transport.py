@@ -372,10 +372,11 @@ class WriterTransportTests(unittest.TestCase):
         installation of every installed player until fresh evidence is taken. On 2026-10-07 a
         polling setting added to the transport profile did that to the owner's player; these are the
         fingerprints its history of 2026-10-06 pins (the installer's contract pins the page policy a chip
-        since 2026-10-18, the second chip: the fingerprint the exercised record names since)."""
+        since 2026-10-18, the second chip: the fingerprint the exercised record names since; 2026-12-10, the
+        kernel's other single-plane chips added to the table it pins)."""
         contract = writer.installation_review.layout_contract(self.layout_file())
         self.assertEqual(writer.fingerprint(self.transport), '9aac8148f9d03898e74a9dcd62e16e6ee6b6f1a8b3711602b2329abc1251eb58')
-        self.assertEqual(writer.fingerprint(contract), 'a7614c9fef4340129e49dadad020848542a7dd6f7d216cbf10223d642c54bc37')
+        self.assertEqual(writer.fingerprint(contract), '3ce78fc29094e4e6b9c97f233a382817342b7bdf638ed5fe2333eb9c3f9f4e21')
         known = json.loads((ROOT/'firmware/images/v2.57.json').read_text())
         self.assertEqual(known['exercised']['xt26g02c']['installer_contract_sha256'], writer.fingerprint(contract))
 

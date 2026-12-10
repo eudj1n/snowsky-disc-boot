@@ -692,6 +692,38 @@ class InstallerTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT/'install.py'), '--guest', '--simulate'], capture_output=True, text=True)
         self.assertIn('not allowed with argument', result.stderr)
 
+    def test_the_first_write_on_a_chip_is_the_users_typed_acceptance(self):
+        """A chip of FiiO's kernel table whose profile was read from that kernel, no player of which has run this
+        write yet (2026-12-10): the write goes on only after FIRST is typed (owner, 2026-12-10); a checked chip or a
+        developer's --accept-chip asks nothing."""
+        import builtins
+        import types
+        from unittest import mock
+        from installer import flow, usbboot
+        self.assertTrue(usbboot.chip_exercised('2.57', 'xt26g02c') and usbboot.chip_exercised('2.57', 'hyf2gq4u'))
+        self.assertFalse(usbboot.chip_exercised('2.57', 'gd5f2gq5ue'))
+        def player(chip, accept=False):
+            return types.SimpleNamespace(version='2.57', chip=chip, chip_name=usbboot.chip_family(chip), accept_chip=accept)
+        def installer():
+            i, screen = self.flow_installer()
+            i.interactive, i.report = True, {}
+            return i, screen
+        for chip, accept in (('xt26g02c', False), ('gd5f2gq5ue', True)):
+            reviewed, (i, _) = player(chip, accept), installer()
+            with mock.patch.object(builtins, 'input', side_effect=AssertionError('asked')):
+                i.first_on_chip(reviewed, 'The player')
+            self.assertNotIn('firstOnChip', i.report)
+        reviewed, (i, screen) = player('gd5f2gq5ue'), installer()
+        with mock.patch.object(builtins, 'input', return_value='FIRST'):
+            i.first_on_chip(reviewed, 'The player')
+        self.assertTrue(reviewed.accept_chip)
+        self.assertEqual(i.report['firstOnChip'], 'gd5f2gq5ue')
+        self.assertIn('GigaDevice GD5F2GQ5UE', screen.getvalue())
+        reviewed, (i, _) = player('gd5f2gq5ue'), installer()
+        with mock.patch.object(builtins, 'input', return_value='WRITE'), self.assertRaises(flow.Stop):
+            i.first_on_chip(reviewed, 'The player')
+        self.assertFalse(reviewed.accept_chip)
+
     def test_what_the_card_step_refuses(self):
         for path in ('/', str(Path.home())):
             with self.subTest(path), self.assertRaises(cards.CardError):

@@ -149,6 +149,12 @@ def chip_family(chip):
     return load_json(ROOT/'firmware/chips'/f'{chip}.json').get('family', chip)
 
 
+def chip_exercised(version, chip):
+    """Whether a player of this chip has run this installer's write (firmware/images/<v>.json, exercised): the
+    kernel's other chips (2026-12-10) have profiles read from FiiO's kernel and no such record until a first write."""
+    return chip in load_json(ROOT/'firmware/images'/f'v{version}.json').get('exercised', {})
+
+
 class Reviewed:
     # The payloads a player of any chip runs: the identity session's, the staging check, the restart.
     COMMON = (('identity', 'identity_build'), ('staging-check', 'staging_build'), ('restart', 'restart_build'))

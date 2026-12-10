@@ -174,7 +174,8 @@ def profiles(root, version, chip=None):
                 main_bytes=chip['page_bytes'], oob_bytes=chip['oob_bytes'],
                 total_pages=chip['blocks']*chip['pages_per_block'], feature_mask=pages['feature_mask'],
                 feature_value=pages['feature_value'], ecc_mask=ecc['status_mask'], ecc_shift=ecc['status_shift'],
-                ecc_admitted=(1 << (ecc['max_corrected']+1))-1)
+                ecc_admitted=(sum(1 << v for v in ecc['admitted']) if 'admitted' in ecc
+                              else (1 << (ecc['max_corrected']+1))-1))
     boot, collector = named['boot'], named['collectors']
     require(all(set(x) == set(kernel['chips']) for x in (boot['page_policy_sha256'], collector['policy_sha256']))
             and boot['page_policy_sha256'][chip['id']] == fingerprint(page)

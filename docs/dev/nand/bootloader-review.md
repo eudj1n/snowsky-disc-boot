@@ -186,3 +186,19 @@ selector, the arguments and the chip handling reviewed above hold for both,
 and both players boot stock with it. The profile lists the reviewed images by
 their digests (`boot_sha256`, each with what the build is); the review admits
 an image whose digest is listed and still refuses any other.
+
+## Another build of the reviewed SPL — 2026-12-10
+
+A third player would most likely hold the same SPL built on yet another day,
+and would stop at this review as the second did. The two reviewed builds
+differ only in the date string and the header's bytes `0x9` and `0xf` (neither
+a plain sum, XOR or CRC-7 of the image; they are not used by the code reviewed
+above). With those 24 bytes zeroed, both images hash to
+`cc0e9a59d993327661c735f0f03a62b346f91e071131a5f8f8a5944814a279e0`: the
+profile's `boot_builds` names that digest, the header bytes and the date's
+place. `boot_review.known_build` admits an image whose digest is listed, or
+whose masked digest is that one and which holds a well-formed date
+(`Mmm DD YYYY - HH:MM:SS`) between `SPL 2013.07 (` and `)`; any other changed
+byte is refused as before. The review's result says which (`boot_known`:
+`reviewed` or `build-of-reviewed`, and `boot_build_date`). No FiiO byte is in
+the repository: the profile holds digests and offsets only.

@@ -36,11 +36,12 @@ class MetadataPolicyTests(unittest.TestCase):
         """The firmware names two chips (the owner's players, 2026-10-18): the policy is built for one, and
         where several are named the caller selects it, as the identity session names the player's."""
         chips = load_chips(self.base, self.directory)
-        self.assertEqual(list(chips), ['xt26g02c', 'hyf2gq4u'])
+        self.assertEqual(list(chips)[:2], ['xt26g02c', 'hyf2gq4u'])
+        self.assertEqual(len(chips), 14, 'the two of the owner\'s players and the kernel\'s twelve other single-plane chips')
         with self.assertRaisesRegex(ValueError, 'Several reviewed chips'):
             self.load(None)
         with self.assertRaisesRegex(ValueError, 'not reviewed for this firmware'):
-            self.load('gd5f2gm7')
+            self.load('gd5f2gq4uc')
         other = self.load('hyf2gq4u')
         self.assertEqual((other['chip']['id'], other['expected_id'], other['id_mask']), ('hyf2gq4u', 0x52c9, 0xffff))
         # HeYangTek's two status bits: 00 and 01 admitted, 10 (not corrected) and 11 (at the maximum) refused,
@@ -56,7 +57,7 @@ class MetadataPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             match_chip(0x1000000, chips)
         # A profile's pin of the policy names every chip, by this policy's fingerprint for its chip.
-        pins = {'xt26g02c': fingerprint(self.policy), 'hyf2gq4u': fingerprint(other)}
+        pins = {name: fingerprint(self.load(name)) for name in chips}
         self.assertTrue(pinned_policy(pins, self.policy) and pinned_policy(pins, other))
         self.assertFalse(pinned_policy({'xt26g02c': fingerprint(self.policy)}, self.policy))
         self.assertFalse(pinned_policy(fingerprint(self.policy), self.policy))
@@ -76,6 +77,33 @@ class MetadataPolicyTests(unittest.TestCase):
             self.save('pages', 'v'+self.base['version'], pages)
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Unreviewed ECC semantics'):
                 self.load('hyf2gq4u')
+
+    def test_the_kernels_other_chips_take_their_spare_and_ecc_from_the_kernel(self):
+        """The twelve chips read from the kernel alone (2026-12-10): a 64-byte spare where the table says
+        so, and the C0 values the vendor's deal_ecc_status admits, contiguous or not."""
+        cases = {'gd5f2gq5ue': (0x52c8, 64, 0x30, 0b11), 'gd5f2gq4ub': (0xd2c8, 128, 0x30, 0b11),
+                 'ds35q2gbsxx': (0xb2e5, 128, 0x70, 0b101011), 'xcsp2aawh': (0xa19c, 64, 0x30, 0b111),
+                 'xt26g02b': (0xf20b, 64, 0x30, 0b11), 'fm25s02a': (0xe5a1, 64, 0x30, 0b11)}
+        for name, (expected_id, oob, mask, admitted) in cases.items():
+            with self.subTest(name):
+                policy = self.load(name)
+                self.assertEqual((policy['expected_id'], policy['oob_bytes'], policy['ecc_mask'], policy['ecc_admitted']),
+                                 (expected_id, oob, mask, admitted))
+        prepare(self.reader, self.root, self.load('ds35q2gbsxx'))
+        self.assertIn('#define PAGE_ECC_ADMITTED 0x2b', (self.root/'identity_layout.h').read_text())
+        prepare(self.reader, self.root, self.load('gd5f2gq5ue'))
+        self.assertIn('#define PAGE_OOB_BYTES 0x40', (self.root/'identity_layout.h').read_text())
+        chip = load_chip('xcsp2aawh', self.directory)
+        for change in (dict(admitted=[0, 1], refused=[3]), dict(admitted=[1, 2], refused=[0, 3]),
+                       dict(refused=[]), dict(status_shift=3), dict(always_on=True), dict(kernel_function=0x804f16d0),
+                       dict(admitted=[0, 1, 2, 3], refused=[3])):
+            altered = dict(chip, ecc=dict(chip['ecc'], **change))
+            self.save('chips', 'xcsp2aawh', altered)
+            pages = dict(self.policy['profile'])
+            pages['chip_profiles_sha256'] = dict(pages['chip_profiles_sha256'], xcsp2aawh=fingerprint(altered))
+            self.save('pages', 'v'+self.base['version'], pages)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Unreviewed ECC semantics'):
+                self.load('xcsp2aawh')
 
     def test_the_pages_profile_pins_every_chip_the_kernel_names(self):
         pages = dict(self.policy['profile'])

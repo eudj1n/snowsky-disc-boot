@@ -9,6 +9,12 @@ the commits.
 
 ## Unreleased
 
+- Players with any memory chip FiiO's 2.57 system supports and the installer
+  can write (fourteen makes, not only the two seen so far) can install. On a
+  chip nobody has installed on yet, the installer asks you to type `FIRST`
+  before it writes; send the run's report afterwards. A player whose
+  bootloader is the same as the known ones but built on another day is no
+  longer refused.
 - The boot menu switches the player off when you let go of the power key you
   held, not while you still hold it: a player switched off with the key still
   down can start again at once.

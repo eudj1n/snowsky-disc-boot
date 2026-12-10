@@ -62,7 +62,7 @@ for data,key in ((spl,'spl_sha256'),(code,'writer_sha256'),(payload,'metadata_pa
 nonce=bytes.fromhex(request['nonce_hex'])
 metadata=(run/'metadata-main.bin').read_bytes()
 oob=(run/'metadata-oob.bin').read_bytes()
-assert sha(metadata)==plan['metadata_sha256'] and len(metadata)==2048 and len(oob)==128
+assert sha(metadata)==plan['metadata_sha256'] and len(metadata)==2048 and len(oob)==policy['oob_bytes']
 q=struct.pack('<3I16s5I',0x3151524e,1,2,nonce,1,policy['page'],0,0,0)
 assert q==(run/'metadata-request.bin').read_bytes()
 metadata_results=[]
@@ -75,8 +75,9 @@ for saved in run.glob('read-*.bin'):
 assert len(metadata_results)==1
 raw=metadata_results[0]; w=struct.unpack_from('<19I',raw)
 assert w[:4]==(0x3153524e,1,0x454e4f44,0)
-assert raw[16:32]==nonce and w[8:12]==(1,2,policy['page'],2176)
-assert w[12]==zlib.crc32(metadata+oob) and raw[76:2252]==metadata+oob and not any(raw[2252:])
+n=2048+policy['oob_bytes']    # the chip's spare: 128, or 64 (2026-12-10)
+assert raw[16:32]==nonce and w[8:12]==(1,2,policy['page'],n)
+assert w[12]==zlib.crc32(metadata+oob) and raw[76:76+n]==metadata+oob and not any(raw[76+n:])
 # The chip as the build's page policy names it (2026-10-18: two chips), its registers and ECC as that policy admits.
 assert 0<w[13]<0xffffff and w[13]&policy['id_mask']==policy['expected_id'] and max(w[14:17])<=255 and not w[16]&1
 assert w[15]&policy['feature_mask']==policy['feature_value'] and policy['ecc_admitted']>>((w[16]&policy['ecc_mask'])>>policy['ecc_shift'])&1

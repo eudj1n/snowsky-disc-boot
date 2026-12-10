@@ -189,3 +189,72 @@ datasheet was reviewed against the profile that evening.
 
 What the two players say about the hardware FiiO ships, and how the next
 chip is added: [player variants](../firmware/player-variants.md).
+
+## The kernel's other chips — 2026-12-10
+
+A player whose chip the profiles did not know could not install, and no player
+of ours holds the other chips; so the profiles of every chip FiiO's V2.57 kernel
+supports that our reader and diskOS's writer can drive were read from that
+kernel itself (the pinned `xImage`, decrypted from the owner's OTA, its
+kallsyms decoded and the vendor drivers disassembled). The kernel is what the
+player's own stock system trusts its NAND to, so it is the authority for what a
+chip needs; no datasheet was reviewed (`exact_datasheet_reviewed` false), and
+discfw's chip table (facts only, [discfw facts](../firmware/discfw-facts.md))
+agrees on every value below.
+
+The kernel's SPI NAND table has twenty 2 Gbit entries. Each is (device ID, name,
+parameters), 12 bytes; the parameters are page, block, spare and capacity, then
+the timing and command words, the eighth word's byte 2 the driver's two-plane
+flag. The command table (`0x13` with 3 address bytes, `0x0b` with 2 address
+bytes and 8 dummy bits, `0x02` with 2) is the same for every vendor; only the
+GigaDevice driver changes the read-from-cache address length (to 3, for its
+`b1`–`b4` devices). Our reader and diskOS's writer (`my_write5`) send a 2-byte
+column and no plane bit, so they drive a chip only if it is single-plane and
+keeps the 2-byte column. Twelve do, besides the two of the owner's players:
+
+| Profile | ID | Spare | C0 field | Stock refuses | Entry |
+|---|---|---|---|---|---|
+| `gd5f2gq4ub` | `c8 d2` | 128 | 5:4 | 2, 3 | `0x808f654c` |
+| `gd5f2gq5ue` | `c8 52` | 64 | 5:4 | 2, 3 | `0x808f65a0` |
+| `gd5f2gq5uexxh` | `c8 32` | 64 | 5:4 | 2, 3 | `0x808f65b8` |
+| `gd5f2gm7ue` | `c8 92` | 64 | 5:4 | 2, 3 | `0x808f65c4` |
+| `mx35lf2ge4ad` | `c2 26` | 64 | 5:4 | 2, 3 | `0x808f67c8` |
+| `mx35uf2ge4ad` | `c2 a6` | 64 | 5:4 | 2, 3 | `0x808f67e0` |
+| `pn26g02aw` | `a1 e2` | 128 | 5:4 | 2, 3 | `0x808f68ac` |
+| `ds35q2gbsxx` | `e5 b2` | 128 | 6:4 | 2, 4, 6, 7 | `0x808f699c` |
+| `f35sqa002g` | `cd 72` | 64 | 5:4 | 2, 3 | `0x808f6b28` |
+| `xt26g02b` | `0b f2` | 64 | 5:4 | 2, 3 | `0x808f6bac` |
+| `fm25s02a` | `a1 e5` | 64 | 5:4 | 2, 3 | `0x808f6cfc` |
+| `xcsp2aawh` | `9c a1` | 64 | 5:4 | 3 | `0x808f6e4c` |
+
+All are 2048-byte pages, 64 pages a block, 2048 blocks. The vendors'
+`deal_ecc_status` functions (GigaDevice `0x804f0410`, Macronix `0x804f0660`,
+XTX/Paragon `0x804f0810`, Dosilicon `0x804f0980`, Foresee `0x804f0c00`, XTX
+`0b` `0x804f0d70`, FudanMicro `0x804f11a0`, XCSP `0x804f16d0`) give the values
+refused: what stock refuses, we refuse. Dosilicon's three-bit field admits 0,
+1, 3 and 5, which no mask-and-range rule says, so a profile names the admitted
+values (`ecc.admitted`, the reader's `PAGE_ECC_ADMITTED` bit set) and the
+values refused, and `metadata_policy.kernel_ecc` checks that the two cover the
+field exactly.
+
+Left out, and refused by `kernel_review.py` should a profile name them: the
+GigaDevice `c8 b2` (3-byte read-from-cache address) and the two-plane
+MX35LF2GE4AB (`c2 22`), DS35Q2GA/GB (`e5 72`, `e5 f2`, `e5 22`), ZD35Q2GA
+(`ba 72`) and XT26G02E (`2c 24`), on which a write without the plane bit would
+land on the wrong block.
+
+### What changes
+
+- `firmware/chips/<id>.json` for the twelve, each naming its kernel entry and
+  `deal_ecc_status` (`source`, `review`); the writer audit is the one the
+  others share, the writer being the same program for every chip.
+- A 64-byte spare: the page policy, the readback and the write's audits take
+  the spare size from the chip (`oob_bytes`) where they had 128.
+- `kernel_review.py` takes up to 32 chips and refuses a two-plane entry.
+- The release's payloads carry a build for each of the fourteen chips.
+- A player with one of them is read and reviewed like any other; before the
+  first write on a chip no player has run the write on, the installer names
+  the chip, says it is the first such write, and goes on only after the user
+  types `FIRST` (owner, 2026-12-10). The run's report says so
+  (`firstOnChip`), and the developers record the chip in `firmware/images`,
+  `exercised.<chip>`, once a user sends it.

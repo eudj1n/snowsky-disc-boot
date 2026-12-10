@@ -212,7 +212,8 @@ class KernelReviewTests(unittest.TestCase):
         struct.pack_into('<4I', kernel, 128, 2048, 131072, 128, 268435456)
         profile = dict(self.profile, kernel_base=base, chips={'xt26g02c': {'entry_address': base}, 'hyf2gq4u': {'entry_address': base+96}},
                        dtb_address=base+256, dtb_bytes=len(tree), sfc_node='/sfc')
-        report = review.inspect_kernel(bytes(kernel), profile, self.chips)
+        chips = {name: self.chips[name] for name in ('xt26g02c', 'hyf2gq4u')}
+        report = review.inspect_kernel(bytes(kernel), profile, chips)
         self.assertEqual({name: c['metadata_page'] for name, c in report['chips'].items()}, {'xt26g02c': 11, 'hyf2gq4u': 11})
         self.assertEqual(report['chips']['hyf2gq4u']['kernel_chip_name'], 'HYF2GQ4U')
         self.assertEqual(report['keys']['play'], {'port': '0x10010100', 'bit': 15})
@@ -220,13 +221,18 @@ class KernelReviewTests(unittest.TestCase):
             altered = bytearray(kernel)
             struct.pack_into('<I', altered, offset, value)
             with self.subTest(offset=offset), self.assertRaises(ValueError):
-                review.inspect_kernel(bytes(altered), profile, self.chips)
+                review.inspect_kernel(bytes(altered), profile, chips)
+        # The driver's two-plane flag (the parameters' eighth word, byte 2): a chip that needs a plane bit.
+        altered = bytearray(kernel)
+        altered[64+0x1c+2] = 1
+        with self.assertRaisesRegex(ValueError, 'Two-plane chip'):
+            review.inspect_kernel(bytes(altered), profile, chips)
         with self.assertRaisesRegex(ValueError, 'differ from the kernel profile'):
             review.inspect_kernel(bytes(kernel), profile, {'xt26g02c': self.chip})
         tree = fdt([('status', b'okay\0'), ('ingenic,use_ofpart_info', b'\1'),
                     ('ingenic,spiflash_param_offset', bytes(4))], key_nodes())
         with self.assertRaisesRegex(ValueError, 'partition source'):
-            review.inspect_kernel(bytes(kernel[:256])+tree, profile, self.chips)
+            review.inspect_kernel(bytes(kernel[:256])+tree, profile, chips)
 
 
     def test_key_pins_are_the_ones_disc_boot_reads(self):
