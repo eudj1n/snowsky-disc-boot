@@ -84,6 +84,22 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   too: the player's diskOS 1.2.0 package predates `title` and `homepage`, so
   the manager shows it as `diskos` without a link.
 
+- [ ] A removal asked in the menu takes the version installed from the card
+  in the same session (seen on the owner's player, 2026-12-11, with
+  disc-ymd). The menu listed the installed disc-ymd 0.2.0-rc.1 and the staged
+  0.2.0-rc.2 as two rows. The owner asked to remove the first and installed
+  the second. The card's `result.json` said "installed disc-ymd 0.2.0-rc.2".
+  Then the removal, which goes by the package's name at the launcher's next
+  start (the menu's hand-over), took disc-ymd whole: both slots and its data
+  were gone, and the UI went back to stock. Installing a staged package over
+  an installed one of its name is already the update, but the menu does not
+  say so. To decide (owner): for example, a staged version cancels a removal
+  of its name asked before it, or the installed row offers no removal while
+  a newer one waits on the card. In the same run the boot-loop guard chose
+  stock after three platform starts the UI never confirmed (two hangs of
+  rc.1, then the start that installed rc.2). That is as designed, and Play
+  brings `platform` back.
+
 ## Later
 
 - Packages released on their own, without a cascade (owner, 2026-10-10;
