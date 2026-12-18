@@ -44,6 +44,11 @@ pack/extract verification. Generated images contain no profile-controlled shell
 programs; USB hook arguments are restricted to validated paths, controller tokens
 and bounded integers. This configuration does not grant physical write authorization.
 
+`stock_card_removal` (optional, true when absent) says whether stock's player runs
+`rm -rf` on the card's mount point after a failed unmount (V2.57; not V2.73). The guest
+acceptance expects the card guard's refusal only when it is true; the guard is installed
+either way.
+
 `firmware/usb/v<version>.json` separately admits the opt-in engineering image.
 Its rootfs fingerprint must match the main profile; it pins inspected stock USB
 inputs, card mount/source, UDC and time budgets. Missing profiles are not inherited

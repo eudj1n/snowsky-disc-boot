@@ -815,6 +815,9 @@ them with `rm -rf`), goes to the real `rm` unchanged. A refusal answers 0, as
 stock ignores the answer, and is logged to `/run/disc-boot/guard.log`
 (capped at 64 KiB). It guards this removal, not every way to lose data; a
 controller or service package starts with its own `PATH` and does not need it.
+V2.73's player no longer runs that removal (it unmounts with `rmdir`): the guard stays and
+has nothing to refuse there, which the profile says with `stock_card_removal: false`
+([V2.73 against the contract](../firmware/v2.73-review.md)).
 
 ## Recovery from the card (Play at power-on)
 
