@@ -15,7 +15,16 @@
   "reference_revisions": [
     "0f4f5dc0080a932c94fda3175f0211a0f2b74794"
   ],
-  "acceptance": [],
+  "acceptance": [
+    "smoke",
+    "coexistence",
+    "handover",
+    "lifecycle",
+    "transitions",
+    "offline",
+    "idle",
+    "soak"
+  ],
   "stock_card_removal": false,
   "hardware_qualified": false
 }
