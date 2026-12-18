@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "version": "2.73",
+  "product": "SNOWSKY_DISC",
+  "main_os_version": 273,
+  "recovery_os_version": 18,
+  "rootfs_chunks": 78,
+  "rootfs_size": 81620992,
+  "rootfs_sha256": "a6d97396d265c9df9ae7fcedc23df34fd1b1f7da30f2e0100f887380007f0073",
+  "stock_files": {
+    "usr/project/fiio_init.sh": "1bb422dce84551ca449e7e76a3993eb45e2e745b48b1be49d99605284d04adbb"
+  },
+  "writer": "diskos-my-write5-768",
+  "protocol_identity": "0306",
+  "reference_revisions": [
+    "0f4f5dc0080a932c94fda3175f0211a0f2b74794"
+  ],
+  "acceptance": [],
+  "hardware_qualified": false
+}

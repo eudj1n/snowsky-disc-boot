@@ -80,6 +80,8 @@ The chip, the kernel's view of it, and reading it through USB Boot:
   measurements of the same player and kernel (NAND chips, keys, USB host,
   an update by the running system), as a second source.
 - [Deployment preparation for V2.57](firmware/native-deployment.md).
+- [V2.73 against the contract](firmware/v2.73-review.md): what a V2.73 profile
+  needs (2026-12-18).
 
 ## Records — `observations/`
 
