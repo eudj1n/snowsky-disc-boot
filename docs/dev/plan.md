@@ -13,10 +13,10 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
 - [ ] The layer on FiiO's V2.73 (owner, 2026-12-18: boot, server and player in the same
   form as on 2.57, with a write; the emulator made V2.73 active the same day). What it
   rests on and what changed: [V2.73 against the contract](firmware/v2.73-review.md). In
-  order: the main and USB profiles; packages whose manifests admit `2.73`; the guest
-  acceptance on a V2.73 image, with a third-party app launched under our `ui` package
-  and keys held through the charge screen; then the reviews a write needs and the
-  owner's player.
+  order: the main and USB profiles (done, with `boot_guest.py` and the server's scenarios
+  passed on a V2.73 image); packages whose manifests admit `2.73`; two new guest checks,
+  a third-party app launched under our `ui` package and keys held through the charge
+  screen; then the reviews a write needs and the owner's player.
 
 ## The player and USB Boot
 
