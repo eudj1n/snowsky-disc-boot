@@ -36,7 +36,7 @@
       "profiles": [
         "2.73"
       ],
-      "note": "2.x after #76-#82 (2026-12-18): V2.73 active in the emulator (every focused scenario but sacd, full, idle, idle-usb, hosted CI); reviewed here for the V2.73 guest"
+      "note": "2.x after #76-#82 (2026-12-18): V2.73 active in the emulator (every focused scenario but sacd, full, idle, idle-usb, hosted CI); boot_guest.py passed on it with a V2.73 image"
     }
   }
 }

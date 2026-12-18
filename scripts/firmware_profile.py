@@ -49,6 +49,9 @@ def load_profile(version=None, directory=PROFILES):
             and all(isinstance(x, str) and re.fullmatch('[0-9a-f]{40}', x) for x in p['reference_revisions']), 'Invalid reference revisions')
     require(isinstance(p.get('acceptance'), list) and all(isinstance(x, str) and x in SCENARIOS for x in p['acceptance']), 'Invalid acceptance scenarios')
     require(type(p.get('hardware_qualified')) is bool, 'Missing physical qualification status')
+    # Whether stock's player runs `rm -rf` on the card's mount point after a failed unmount
+    # (V2.57 and earlier, "The card guard"); absent means it does.
+    require(type(p.get('stock_card_removal', True)) is bool, 'Invalid stock_card_removal')
     return p
 
 

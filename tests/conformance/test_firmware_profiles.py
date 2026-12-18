@@ -35,6 +35,18 @@ class FirmwareProfileTests(unittest.TestCase):
         self.write(p)
         return p
 
+    def test_stock_card_removal_defaults_to_true_and_must_be_boolean(self):
+        future = self.future()
+        self.assertTrue(profiles.load_profile('9.99', self.directory).get('stock_card_removal', True))
+        future['stock_card_removal'] = False
+        self.write(future)
+        self.assertIs(profiles.load_profile('9.99', self.directory)['stock_card_removal'], False)
+        future['stock_card_removal'] = 'no'
+        self.write(future)
+        with self.assertRaises(ValueError):
+            profiles.load_profile('9.99', self.directory)
+        self.assertIs(profiles.load_profile('2.73')['stock_card_removal'], False)
+
     def test_default_environment_and_explicit_selection(self):
         future = self.future()
         self.assertEqual(profiles.load_profile(directory=self.directory), self.base)

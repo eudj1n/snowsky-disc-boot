@@ -45,6 +45,8 @@ except ImportError:
     emulator_watched = None
 
 PROFILE = load_profile()['version']
+# V2.73's player unmounts the card with rmdir: there is no removal for the guard to refuse.
+CARD_REMOVAL = load_profile().get('stock_card_removal', True)
 ROOTFS = Path('/work/rootfs')
 SCRIPTS = '/repo/emulator/scripts'
 CARD = Path('/mnt/boot-guest-card')
@@ -311,7 +313,7 @@ def busy_card_event(mount):
         time.sleep(10)
     after = sorted(str(p.relative_to(card_root)) for p in card_root.rglob('*'))
     refusals = [line for line in guest('cat /run/disc-boot/guard.log 2>/dev/null').splitlines() if f'rm -rf {mount}' in line]
-    assert after == before and refusals, (before, after, refusals)
+    assert after == before and (bool(refusals) == CARD_REMOVAL), (before, after, refusals, CARD_REMOVAL)
     return dict(files=len(before), refusals=refusals)
 
 
