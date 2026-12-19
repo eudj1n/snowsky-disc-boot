@@ -19,7 +19,8 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   published as pre-releases (owner, 2026-12-19: no diskOS or Disco! for 2.73; the
   installer's archive selects its release's firmware while the repository's default stays
   2.57); the owner's player written with it (2026-12-19, HYF2GQ4U, `exercised` recorded).
-  Left: the pre-release marks off once the owner reports the player running; two new guest checks, a third-party app launched under our
+  Both releases full since the owner's player ran them (server confirmed, services running).
+  Left: two new guest checks, a third-party app launched under our
   `ui` package and keys held through the charge screen.
 
 ## The player and USB Boot

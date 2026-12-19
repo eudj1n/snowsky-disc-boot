@@ -9,8 +9,10 @@ the commits.
 
 ## [2.73.1] — 2026-12-19
 
-The first boot layer for FiiO's firmware 2.73, published as a pre-release:
-it ran on the emulator only, not yet on a player. Update the player to FiiO's
+The first boot layer for FiiO's firmware 2.73. Published as a pre-release on
+the emulator's acceptance; a full release since the owner's player was
+written with it (2026-12-19: the server confirmed, the services running).
+Update the player to FiiO's
 2.73 first: the installer writes only the system's own part and checks it is
 2.73's. diskOS and diskOS Disco! are not offered for 2.73.
 
