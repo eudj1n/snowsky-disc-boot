@@ -37,6 +37,12 @@
         "2.73"
       ],
       "note": "2.x after #76-#82 (2026-12-18): V2.73 active in the emulator (every focused scenario but sacd, full, idle, idle-usb, hosted CI); boot_guest.py passed on it with a V2.73 image"
+    },
+    "97a070c76a778a205531c8e65c45fa27d8aa1bcc": {
+      "profiles": [
+        "2.73"
+      ],
+      "note": "2.x after #87 (2026-12-19): an opened input device starts at its end, so a restarted player no longer replays the earlier keys (a replayed Play crashed V2.73's); boot_guest.py passed on it with a V2.73 image"
     }
   }
 }
