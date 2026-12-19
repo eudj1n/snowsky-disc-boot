@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "version": "2.73",
+  "rootfs_sha256": "a6d97396d265c9df9ae7fcedc23df34fd1b1f7da30f2e0100f887380007f0073",
+  "writer_profile_sha256": "a87d83efe61d2da00ddebf5ef0dda45feec2b374632d83b7ad6106b25550ff65",
+  "ximage_bytes": 4423744,
+  "ximage_sha256": "74c021b70d2f13c15fb0b66f98fef0e26de49b179466fb448b0a21387a6c8153",
+  "gzip_offset": 16992,
+  "kernel_bytes": 10170640,
+  "kernel_sha256": "b06a37579aabc125a4dfeaec87a787ff87ce58b06bcfbe1a9a8935e5fc0d0a4a",
+  "kernel_base": 2147549184,
+  "chips": {
+    "xt26g02c": {
+      "entry_address": 2156882916
+    },
+    "hyf2gq4u": {
+      "entry_address": 2156883324
+    },
+    "gd5f2gq4ub": {
+      "entry_address": 2156881260
+    },
+    "gd5f2gq5ue": {
+      "entry_address": 2156881344
+    },
+    "gd5f2gq5uexxh": {
+      "entry_address": 2156881368
+    },
+    "gd5f2gm7ue": {
+      "entry_address": 2156881380
+    },
+    "mx35lf2ge4ad": {
+      "entry_address": 2156881896
+    },
+    "mx35uf2ge4ad": {
+      "entry_address": 2156881920
+    },
+    "pn26g02aw": {
+      "entry_address": 2156882124
+    },
+    "ds35q2gbsxx": {
+      "entry_address": 2156882364
+    },
+    "f35sqa002g": {
+      "entry_address": 2156882760
+    },
+    "xt26g02b": {
+      "entry_address": 2156882892
+    },
+    "fm25s02a": {
+      "entry_address": 2156883228
+    },
+    "xcsp2aawh": {
+      "entry_address": 2156883564
+    }
+  },
+  "dtb_address": 2157663744,
+  "dtb_bytes": 30331,
+  "sfc_node": "/ahb2/sfc@0x13440000",
+  "metadata": {
+    "format": "ingenic-nand-partitions-v1",
+    "offset": 22528,
+    "magic": 1684955502,
+    "max_partitions": 32,
+    "target": "rootfs"
+  },
+  "page_reads_admitted": false,
+  "writes_admitted": false
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "version": "2.73",
+  "transport_profile_sha256": "7ad13e473ef31de5061cdfe0f05a441517d90c593c75f154fb8b0c5681da2656",
+  "completion_ask": true,
+  "staging_check_ms": 600000,
+  "staging_sample_ms": 60000,
+  "staging_sample_bytes": 1048576,
+  "expected_ms": {
+    "staging_check": 111000,
+    "staging_sample": 4300,
+    "writer": 246000
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "version": "2.73",
+  "rootfs_sha256": "a6d97396d265c9df9ae7fcedc23df34fd1b1f7da30f2e0100f887380007f0073",
+  "protocol": "ingenic-rom-ram-v1",
+  "reader_profile_sha256": "d5cbd8508e2c83da04fd56fd560899686952e812080eb78f141df3c856c1f3ad",
+  "spl_load_address": 2990542848,
+  "spl_entry": 2990544896,
+  "spl_bytes": 8056,
+  "diagnostic_address": 2990544832,
+  "control_timeout_ms": 1000,
+  "bulk_timeout_ms": 3000,
+  "execution_timeout_ms": 5000,
+  "settle_ms": 2000,
+  "session_budget_ms": 60000,
+  "physical_qualified": false
+}

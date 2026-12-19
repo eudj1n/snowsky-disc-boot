@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "version": "2.73",
+  "format": "ingenic-spl-ota-prefix-v1",
+  "firmware_sha256": "dd0c51c287420967e75df3a85d26d9b4466130ddcccec0e90e88887d8baa6cbb",
+  "boot_policy_sha256": {
+    "xt26g02c": "b8fcf6f6638ddcd48779cd5f5f4fe043f13434784e241c4bd0f07cf4fbec3ea3",
+    "hyf2gq4u": "65e4724561c992fd31eb6d8764b8ea34e6229c6371e7f4737cded9a18076e5ac",
+    "gd5f2gq4ub": "9f559053e6ee6d0d3c9b8cc56bd61fd1d71e6b7955f265e6a57a06c7a89c2853",
+    "gd5f2gq5ue": "aa97add9287c5051f979ca5a16069d89518799a20e29253d4d5cea428d9fcc5e",
+    "gd5f2gq5uexxh": "87b0221532729b557ed2c4719f26e476668f187e37423b604c57810d620d80e6",
+    "gd5f2gm7ue": "21538436fb55ac1d1d6edf7f2dd2b9bdb5ec832179e1f754ea84bc3ceac838cf",
+    "mx35lf2ge4ad": "85bd3f1cd999b39180c205250c890c3c248f3ad1bc6a0bd2c34116b8e6790261",
+    "mx35uf2ge4ad": "f27892512b409e20dfdfdad0942dac34cbff8ac89339419cf080a7f7559e2ff9",
+    "pn26g02aw": "32a8f6cc00cdc9cbe2a8575fff91c61bc2faaf5ae5192bbbbf24b1896687afe6",
+    "ds35q2gbsxx": "d90d31569b0e32865b16a5566cf5544f7ac2b7ee11615fbbb05498906ff5f06a",
+    "f35sqa002g": "d5fc02c31363877f4eef2fa4b4f7f29d66cc46b829a49bf515c2a8efe902cdd6",
+    "xt26g02b": "6d629804d4e3dbe4ff84cc090f0aa409739947a4215d8e66eae7b13f8af7448f",
+    "fm25s02a": "c071462d102ce4f65e380fa647c42b1de6dd108290eacead08477bfcc0d57809",
+    "xcsp2aawh": "3289325a7929d2aec5e9013919ab38f7af2b8e03938008df89e6db3d4bf4c560"
+  },
+  "boot_bytes": 2097152,
+  "boot_sha256": {
+    "389703052c38dc279187a98e7a61094fd7f5c1d3103e8b929f2b11c69a68ae5a": "SPL 2013.07 (Jan 09 2026 - 15:02:40): the owner's first player (XTX XT26G02C), the reviewed bytes of 2026-09-24",
+    "e307af01bd42eec743308cbc97936b1b74fc7c2c3ef488c8bf5ce8bb4b8d67bc": "SPL 2013.07 (May 07 2026 - 17:14:17): the owner's second player (HeYangTek HYF2GQ4U), read 2026-10-18; the same bytes but the build date string at 0x381d-0x3832 and the header bytes 0x9 and 0xf"
+  },
+  "boot_builds": {
+    "masked_sha256": "cc0e9a59d993327661c735f0f03a62b346f91e071131a5f8f8a5944814a279e0",
+    "header_bytes": [
+      9,
+      15
+    ],
+    "date_offset": 14365,
+    "date_bytes": 22,
+    "note": "The reviewed SPL built on another day: both images above with the build date (\"SPL 2013.07 (<date>)\", 0x381d-0x3832) and the header bytes 0x9 and 0xf zeroed hash to this; a player whose image matches it runs the same code (2026-12-10, nand-chip-review.md)"
+  },
+  "image_base": 2990542848,
+  "entry_offset": 2048,
+  "selector_read_bytes": 128,
+  "selector_storage_bytes": 256,
+  "secondary_prefix": "ota:kernel2",
+  "accepted_tokens": [
+    "ota:kernel",
+    "ota:kernel2",
+    "ota:backup"
+  ],
+  "primary": {
+    "kernel": "kernel",
+    "rootfs": "rootfs",
+    "root_device": "/dev/mtdblock_bbt_ro2",
+    "bootargs_offset": 14140
+  },
+  "secondary": {
+    "kernel": "kernel2",
+    "rootfs": "rootfs2",
+    "root_device": "/dev/mtdblock_bbt_ro4",
+    "bootargs_offset": 14452
+  },
+  "functions": {
+    "entry": "0xb2401800",
+    "board_init": "0xb2403120",
+    "select_boot": "0xb240392c",
+    "nand_read": "0xb24034e4",
+    "partition_table": "0xb2403790",
+    "partition_lookup": "0xb24037d0",
+    "load_kernel": "0xb2403870",
+    "parse_header": "0xb2403054",
+    "linux_handoff": "0xb2402fec",
+    "compare_prefix": "0xb2404068"
+  },
+  "writes_admitted": false
+}
