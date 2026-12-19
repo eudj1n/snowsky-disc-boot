@@ -254,6 +254,7 @@ class InstallerTests(unittest.TestCase):
             tar.extractall(unpacked, filter='data')
         top = unpacked/f'disc-installer-{v}'
         self.assertEqual(json.loads((top/'catalog/packages.json').read_text()), catalog)
+        self.assertEqual((top/'firmware/active-version').read_text(), '2.57\n', 'the archive installs its release\'s firmware')
         self.assertFalse([n for n in names if '/tests/' in n or '/docs/dev/' in n or n.endswith(('/AGENTS.md', '/scripts/test.sh'))])
         self.assertIn(f'disc-installer-{v}/docs/install.md', names, 'the users\' guide, as the README links it')
         self.assertIn(f'disc-installer-{v}/device/usbboot/staging.c', names, 'the payloads are checked by their sources')

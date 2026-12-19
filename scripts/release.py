@@ -283,7 +283,7 @@ def bundled(version, dist, catalog_path, places, downloads, allow_download):
                 raise ReleaseError(f'{entry["name"]} {entry["version"]}: no file with its digest (--from) and no download')
             found[file_name(entry)] = path
             if package.taken(entry) == 'controller':
-                folder = catalog.fetch(entry, Path(temp)/entry['name'], [path], False)
+                folder = catalog.fetch(entry, Path(temp)/entry['name'], [path], False, profile=firmware_of(version))
                 apps = Path(folder)/'catalog/apps.json'
                 for app in (catalog.load(apps, kind='apps')['entries'] if apps.exists() else []):
                     if not app.get('default'):
@@ -315,6 +315,10 @@ def installer(version, dist, places=(), allow_download=True, root=ROOT, catalog_
                         packages={name: dict(bytes=p.stat().st_size, sha256=digest(p)) for name, p in sorted(packages.items())})
         (temp/'installer.json').write_text(json.dumps(manifest, indent=2) + '\n')
         members = [(path, Path(root)/path, mode) for path, mode in tree]
+        # The archive installs its release's firmware (2026-12-19: 2.73.1 while the repository's default was
+        # still 2.57): install.py selects the profile active-version names.
+        (temp/'active-version').write_text(firmware + '\n')
+        members = [(n, temp/'active-version' if n == 'firmware/active-version' else s, m) for n, s, m in members]
         if catalog_path != Path(root)/'catalog/packages.json':
             members = [(n, catalog_path if n == 'catalog/packages.json' else s, m) for n, s, m in members]
         members += [(f'packages/{name}', path, 0o644) for name, path in sorted(packages.items())]
