@@ -7,8 +7,16 @@ files on the [releases page](https://github.com/eudj1n/snowsky-disc-boot/release
 Entries stay short; why is in the developer documents (`docs/dev/`), how in
 the commits.
 
-## Unreleased
+## [2.73.1] — 2026-12-19
 
+The first boot layer for FiiO's firmware 2.73, published as a pre-release:
+it ran on the emulator only, not yet on a player. Update the player to FiiO's
+2.73 first: the installer writes only the system's own part and checks it is
+2.73's. diskOS and diskOS Disco! are not offered for 2.73.
+
+- The installer for 2.73 offers its menu, health journal, networks service
+  and DISC server 2.73.1. On a player no one has installed 2.73 on yet it asks
+  you to type `FIRST` before it writes; send the run's report afterwards.
 - Players with any memory chip FiiO's 2.57 system supports and the installer
   can write (fourteen makes, not only the two seen so far) can install. On a
   chip nobody has installed on yet, the installer asks you to type `FIRST`
