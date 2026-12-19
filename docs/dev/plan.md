@@ -18,8 +18,8 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   on a firmware an acceptance like a first chip); release 2.73.1 with the server 2.73.1,
   published as pre-releases (owner, 2026-12-19: no diskOS or Disco! for 2.73; the
   installer's archive selects its release's firmware while the repository's default stays
-  2.57). Left: the owner's player (updated to FiiO's 2.73 first), then the pre-release mark
-  off and `exercised` recorded; two new guest checks, a third-party app launched under our
+  2.57); the owner's player written with it (2026-12-19, HYF2GQ4U, `exercised` recorded).
+  Left: the pre-release marks off once the owner reports the player running; two new guest checks, a third-party app launched under our
   `ui` package and keys held through the charge screen.
 
 ## The player and USB Boot

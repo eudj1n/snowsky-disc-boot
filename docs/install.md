@@ -6,9 +6,12 @@ back](way-back.md) returns the player to stock.
 
 ## What you need
 
-- A SNOWSKY DISC with FiiO's firmware **2.57** (Settings → About), and its
-  battery charged to more than 30%.
-- FiiO's 2.57 update for the player (the `SNOWSKY_DISC_update_…_v257.zip`
+- A SNOWSKY DISC with the FiiO firmware the release is for (Settings → About),
+  and its battery charged to more than 30%. A release is named after it:
+  2.73.1 is for FiiO's **2.73**, 2.57.14 for **2.57**. Update the player
+  with FiiO's own update first: the installer writes only the system
+  partition and checks that it holds that firmware.
+- FiiO's update of that version (for 2.73, `SNOWSKY_DISC_update_…_v273.zip`
   from FiiO), unpacked into a folder on the computer. The installer builds the
   new system from it, on your computer; FiiO's files are never part of a
   release.
@@ -41,9 +44,8 @@ back](way-back.md) returns the player to stock.
 2. The installer asks for the folder of FiiO's update and builds the new
    system (about a minute). It offers the packages: the menu, the server,
    disc-health, disc-network and Disc Player are ticked; they come with the
-   installer. diskOS and diskOS Disco! are offered unticked: both were
-   checked on the emulator only, not on a player (the changelog says what
-   was checked).
+   installer. For 2.57, diskOS and diskOS Disco! are offered unticked (the
+   changelog says what was checked); for 2.73 they are not offered.
 3. **The card.** Put the player's card into the computer, or connect the
    player with its cable and choose **Working mode → USB Storage** on it: the
    card shows as a drive either way. Name where it is mounted and type `CARD`. Then eject it,
@@ -121,7 +123,7 @@ The installer replaces the player's system partition (FiiO's root file
 system) with the image it builds from FiiO's update and the boot layer. It
 does not touch the bootloader, the kernel, FiiO's recovery or your data.
 Before it writes, it checks in the same connection that the player's
-bootloader starts that partition and that the partition holds FiiO's 2.57 or
+bootloader starts that partition and that the partition holds the FiiO firmware of the release or
 one of this project's images; it checks the player's memory and the image in
 it before the write, and the new system checks the written bytes at its first
 start.
