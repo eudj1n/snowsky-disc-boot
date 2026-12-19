@@ -167,6 +167,47 @@ class KnownReviewTests(unittest.TestCase):
         bundle = self.assemble(accept_chip=True)
         self.assertTrue(bundle['exercised']['chip_exercised'], 'a chip a player ran the write on needs no acceptance')
 
+    def first_on_firmware(self):
+        """A list of a firmware no player has run the write on, naming an earlier firmware's record."""
+        w, chip = self.w, self.inputs['candidate']['page_policy']['chip']['id']
+        known = copy.deepcopy(self.known)
+        record = known['exercised'].pop(chip)
+        strip = install.known_images.without_identity
+        known['first_write_from'] = dict(
+            version='9.98',
+            exercised={chip: {k: record[k] for k in install.known_images.EXERCISED_FIRMWARE_SHARED}},
+            profiles=dict(readers=strip(w.reader), probes=strip(w.cpu), transports=strip(w.transport),
+                          completion=strip(w.inputs['completion']), installers=strip(w.layout)))
+        return known, chip
+
+    def test_the_first_write_on_a_firmware_is_an_acceptance(self):
+        """A firmware no player has run the write on (V2.73, owner 2026-12-19): refused, unless accepted as its
+        first write, which takes the ABI no firmware changes from the earlier firmware's record, requires the
+        firmware's own profiles to be that firmware's but for their pins, and names what it records."""
+        known, chip = self.first_on_firmware()
+        with self.assertRaisesRegex(ram.probe.ProbeError, 'No player has run this write on this FiiO version'):
+            self.assemble(known=known)
+        exercised = self.assemble(known=known, accept_chip=True)['exercised']
+        self.assertEqual((exercised['chip'], exercised['chip_exercised'], exercised['firmware_exercised'],
+                          exercised['shared_from']), (chip, False, False, f'9.98:{chip}'))
+        self.assertEqual(set(exercised['first_write']),
+                         set(install.known_images.EXERCISED_DIGESTS) - set(install.known_images.EXERCISED_FIRMWARE_SHARED))
+        # The ABI no firmware changes is still the one a player ran.
+        for key in ('writer_sha256', 'spl_sha256', 'staging_payload_sha256', 'writer_entry'):
+            changed = copy.deepcopy(known)
+            changed['first_write_from']['exercised'][chip][key] = 'f'*64 if key.endswith('sha256') else 0
+            with self.subTest(key=key), self.assertRaisesRegex(ram.probe.ProbeError, 'No player has run'):
+                self.assemble(known=changed, accept_chip=True)
+        # A profile that changed beyond its identity and pins is not the earlier write's.
+        for name, key in (('readers', 'load_address'), ('transports', 'settle_ms'), ('installers', 'image_address')):
+            changed = copy.deepcopy(known)
+            changed['first_write_from']['profiles'][name][key] += 16
+            with self.subTest(profile=name), self.assertRaisesRegex(ram.probe.ProbeError, f'The {name} profile'):
+                self.assemble(known=changed, accept_chip=True)
+        # Another chip's record of the earlier firmware serves too: the ABI no firmware changes is no chip's.
+        known['first_write_from']['exercised'] = {'other-chip': known['first_write_from']['exercised'][chip]}
+        self.assertEqual(self.assemble(known=known, accept_chip=True)['exercised']['shared_from'], '9.98:other-chip')
+
     def test_the_way_back_must_be_stock(self):
         known = copy.deepcopy(self.known)
         known['stock']['sha256'] = 'f'*64

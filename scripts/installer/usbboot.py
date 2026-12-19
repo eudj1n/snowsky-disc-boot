@@ -149,6 +149,12 @@ def chip_family(chip):
     return load_json(ROOT/'firmware/chips'/f'{chip}.json').get('family', chip)
 
 
+def firmware_exercised(version):
+    """Whether a player of this FiiO version has run this installer's write on any chip: V2.73 (2026-12-19) has no
+    such record until its first write, which takes the write V2.57's players ran (first_write_from)."""
+    return bool(load_json(ROOT/'firmware/images'/f'v{version}.json').get('exercised'))
+
+
 def chip_exercised(version, chip):
     """Whether a player of this chip has run this installer's write (firmware/images/<v>.json, exercised): the
     kernel's other chips (2026-12-10) have profiles read from FiiO's kernel and no such record until a first write."""

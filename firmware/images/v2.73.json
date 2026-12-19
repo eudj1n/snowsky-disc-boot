@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "version": "2.73",
+  "description": "The rootfs images a player may hold, known by their digests (plan, stage 6: the user's installation without a history). The identity probe reads the rootfs's first blocks (first_blocks_bytes, the collectors profile's probe_blocks) and compares their SHA-256 with first_blocks_sha256. Stock is the official rootfs padded to the writer's size; every boot release from 2.57.5 records its own image (releases/<v>.json, image), built reproducibly from FiiO's update and the release; the images before it are listed here. The write's ABI a player has run (exercised) stands in for a staging capture of the user's own player. Digests only: no firmware is kept in this repository.",
+  "first_blocks_bytes": 262144,
+  "stock": {
+    "name": "stock-v273-restore-review-only.bin",
+    "rootfs_sha256": "a6d97396d265c9df9ae7fcedc23df34fd1b1f7da30f2e0100f887380007f0073",
+    "bytes": 100663296,
+    "sha256": "20cdb813b38a66317ae7294b6b12ed89df5b7d5359440db7947c50510d863959",
+    "first_blocks_sha256": "265b72bb43bf88a57ca6c54e420ace70aaf7777c3a08530b7cd04d3f0666029d"
+  },
+  "earlier": [],
+  "exercised": {},
+  "first_write_from": "2.57"
+}

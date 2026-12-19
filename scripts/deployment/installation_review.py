@@ -217,15 +217,34 @@ def same_entry(boot,probe):
 def exercised_for(known,chip,accept_chip=False):
     """The write's ABI a player ran on this chip (known['exercised'][chip]). accept_chip: no player
     ran it on this chip yet (its first write, the developer's acceptance): the ABI the chip does not
-    change is taken from another chip's record (known_images.EXERCISED_SHARED), and the record says so."""
+    change is taken from another chip's record (known_images.EXERCISED_SHARED), and the record says so.
+    On a firmware no player ran the write on (known['first_write_from']), the ABI no firmware changes is
+    taken from the record of the firmware it names (EXERCISED_FIRMWARE_SHARED), this chip's if it has one."""
     records=known['exercised']
     if chip in records:
-        return dict(records[chip],chip=chip,chip_exercised=True)
-    check(accept_chip,f'No player has run this write on a {chip} chip yet: this installer does not write it; '
+        return dict(records[chip],chip=chip,chip_exercised=True,firmware_exercised=True)
+    earlier=known.get('first_write_from')
+    what=f'a {chip} chip' if records or not earlier else 'this FiiO version'
+    check(accept_chip,f'No player has run this write on {what} yet: this installer does not write it; '
           'a developer\'s acceptance (--accept-chip) is its first write, recorded in firmware/images afterwards')
-    other=next(iter(records))
-    return dict({k:v for k,v in records[other].items() if k in known_images.EXERCISED_SHARED},
-                chip=chip,chip_exercised=False,shared_from=other)
+    if records:
+        other=next(iter(records))
+        return dict({k:v for k,v in records[other].items() if k in known_images.EXERCISED_SHARED},
+                    chip=chip,chip_exercised=False,firmware_exercised=True,shared_from=other)
+    check(bool(earlier and earlier['exercised']),'No player has run this write on any chip of this FiiO version '
+          'or of the one its list names')
+    other=chip if chip in earlier['exercised'] else next(iter(earlier['exercised']))
+    return dict(earlier['exercised'][other],chip=chip,chip_exercised=False,firmware_exercised=False,
+                shared_from=f'{earlier["version"]}:{other}')
+
+
+def unchanged_profiles(known,current):
+    """The first write on a firmware: its reader, CPU probe, transport, completion and installer profiles are the
+    ones of the firmware its list names but for their identity and pins."""
+    earlier=known['first_write_from']['profiles']
+    for name,profile in current.items():
+        check(known_images.without_identity(profile)==earlier[name],
+              f'The {name} profile is not the one of FiiO {known["first_write_from"]["version"]}\'s write')
 
 
 def assemble_known(base,cpu,reader,transport,layout,inputs,captures,plans,libusb,known,allow_unknown=False,accept_chip=False):
@@ -287,12 +306,17 @@ def assemble_known(base,cpu,reader,transport,layout,inputs,captures,plans,libusb
                   installer_contract_sha256=fingerprint(layout_contract(layout)),image_bytes=len(current['image']),
                   ram_regions=[dict(name=n,address=a,bytes=s) for n,a,s in regions],
                   writer_entry=reader['load_address']+layout['writer_entry_offset'])
+    shared=(None if exercised['chip_exercised'] else known_images.EXERCISED_SHARED if exercised['firmware_exercised']
+            else known_images.EXERCISED_FIRMWARE_SHARED)
     for key,value in expected.items():
-        if exercised['chip_exercised'] or key in known_images.EXERCISED_SHARED:
+        if shared is None or key in shared:
             check(exercised.get(key)==value,'No player has run this write\'s '+key)
-    if not exercised['chip_exercised']:
+    if not exercised['firmware_exercised']:
+        unchanged_profiles(known,dict(readers=reader,probes=cpu,transports=transport,
+                                      completion=current['completion'],installers=layout))
+    if shared is not None:
         # What this first write would record once it ran (the developer's acceptance).
-        exercised.update(first_write={k:expected[k] for k in ('metadata_payload_sha256','page_policy_sha256')})
+        exercised.update(first_write={k:v for k,v in expected.items() if k not in shared})
     check(context(base,cpu,reader,transport,layout,current)==
           context(base,cpu,reader,transport,layout,inputs['restore']),'Candidate/restore contexts differ')
     found=dict(kind=kind,**{k:found[k] for k in ('name','bytes','sha256','first_blocks_sha256','release') if k in found})
