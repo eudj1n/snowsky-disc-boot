@@ -6,100 +6,100 @@
         {
             "name": "disc-menu",
             "role": "menu",
-            "version": "2.57.14",
+            "version": "2.73.1",
             "homepage": "https://github.com/eudj1n/snowsky-disc-boot",
             "source": {
-                "url": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-menu-2.57.14.zip",
-                "sha256": "71a8eb4c620bb36ee4f9215c0ba90573334f1ce46b66225fcf311e059b2acc25",
-                "size": 177630
+                "url": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-menu-2.73.1.zip",
+                "sha256": "59c9f9f12520feffb7ada75ed56bf150ea4c12ce8221df3a8727a9e057767e41",
+                "size": 177712
             },
             "profiles": [
-                "2.57"
+                "2.73"
             ],
             "bootApi": 1,
             "license": "MIT; Inter (SIL OFL 1.1) as rasterised masks",
             "default": true,
             "verified": {
-                "date": "2026-12-10",
+                "date": "2026-12-19",
                 "boot": "8c35838",
-                "emulator": "f1d5e33",
-                "firmware": "2.57",
-                "acceptance": "release 2.57.14 (build 8c35838): the USB console with an idle limit; boot_guest.py passed on the guest with this build (2026-12-09)"
+                "emulator": "0f4f5dc",
+                "firmware": "2.73",
+                "acceptance": "pre-release 2.73.1 (build 8c35838): boot_guest.py and the server scenarios passed on the V2.73 guest (2026-12-18/19); not yet run on a player"
             }
         },
         {
             "name": "disc-health",
             "role": "service",
-            "version": "2.57.14",
+            "version": "2.73.1",
             "homepage": "https://github.com/eudj1n/snowsky-disc-boot",
             "source": {
-                "url": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-health-2.57.14.zip",
-                "sha256": "a2ddb4e2379c9a13b0ad4deac0752b739eaa9be2d8e8eee2d869ea1a0352afb4",
-                "size": 136407
+                "url": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-health-2.73.1.zip",
+                "sha256": "b4482c91ce70b5ed033bdbd646accf5b56c0f62f422e479f5c89fe6ef9d27635",
+                "size": 136406
             },
             "profiles": [
-                "2.57"
+                "2.73"
             ],
             "bootApi": 2,
             "license": "MIT",
             "default": true,
             "notes": "A read-only, offline journal of the player's health; its report shows in the server's diagnostics",
             "verified": {
-                "date": "2026-12-10",
+                "date": "2026-12-19",
                 "boot": "8c35838",
-                "emulator": "f1d5e33",
-                "firmware": "2.57",
-                "acceptance": "release 2.57.14 (build 8c35838): the USB console with an idle limit; boot_guest.py passed on the guest with this build (2026-12-09)"
+                "emulator": "0f4f5dc",
+                "firmware": "2.73",
+                "acceptance": "pre-release 2.73.1 (build 8c35838): boot_guest.py and the server scenarios passed on the V2.73 guest (2026-12-18/19); not yet run on a player"
             }
         },
         {
             "name": "disc-network",
             "role": "service",
-            "version": "2.57.14",
+            "version": "2.73.1",
             "homepage": "https://github.com/eudj1n/snowsky-disc-boot",
             "source": {
-                "url": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.57.14/disc-network-2.57.14.zip",
-                "sha256": "5c42b42ba04ede62413bfd996fe00c98064cd5c49f4e7cb781bde62b5f7429d3",
-                "size": 138842
+                "url": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-network-2.73.1.zip",
+                "sha256": "b3db26f8a32ddbad372b914083c3a44ddfb77a97f32e6da9ff75212dcc1dab47",
+                "size": 138839
             },
             "profiles": [
-                "2.57"
+                "2.73"
             ],
             "bootApi": 2,
             "license": "MIT",
             "default": true,
             "notes": "Several Wi-Fi networks; one in stock's configuration, a kept one in range put in its place",
             "verified": {
-                "date": "2026-12-10",
+                "date": "2026-12-19",
                 "boot": "8c35838",
-                "emulator": "f1d5e33",
-                "firmware": "2.57",
-                "acceptance": "release 2.57.14 (build 8c35838): the USB console with an idle limit; boot_guest.py passed on the guest with this build (2026-12-09)"
+                "emulator": "0f4f5dc",
+                "firmware": "2.73",
+                "acceptance": "pre-release 2.73.1 (build 8c35838): boot_guest.py and the server scenarios passed on the V2.73 guest (2026-12-18/19); not yet run on a player"
             }
         },
         {
             "name": "disc-server",
             "role": "controller",
-            "version": "2.57.11",
+            "version": "2.73.1",
             "homepage": "https://github.com/eudj1n/snowsky-disc-server",
             "source": {
-                "url": "https://github.com/eudj1n/snowsky-disc-server/releases/download/v2.57.11/disc-server-2.57.11.zip",
-                "sha256": "e2605714eb088156ab659e877e62d704d0621474e54def1b8f1aebb48f7e94e1",
-                "size": 840863
+                "url": "https://github.com/eudj1n/snowsky-disc-server/releases/download/v2.73.1/disc-server-2.73.1.zip",
+                "sha256": "7ae870f9c1ad553ea5d94d11b0381af8f9f4ce9847f8cc2e757432288153029b",
+                "size": 840871
             },
             "profiles": [
-                "2.57"
+                "2.73"
             ],
             "bootApi": 2,
             "license": "MIT",
             "default": true,
             "notes": "snowsky-disc-server's release variant; its catalog/apps.json offers Disc Player 1.2.0 by default",
             "verified": {
-                "date": "2026-12-10",
+                "date": "2026-12-19",
                 "boot": "8c35838",
-                "emulator": "f1d5e33",
-                "firmware": "2.57",
-                "acceptance": "release 2.57.11 (gateway build bcd446d): the server's gateway and store scenarios and Disc Player 1.2.0's acceptance suite (41 cases) on the server's guest with this boot build (2026-12-10)"
+                "emulator": "0f4f5dc",
+                "firmware": "2.73",
+                "acceptance": "pre-release 2.73.1 (gateway bcd446d): installed by Play and confirmed on the V2.73 guest, its scenarios passed (2026-12-19); not yet run on a player"
             }
         },
         {

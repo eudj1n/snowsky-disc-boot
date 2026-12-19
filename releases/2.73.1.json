@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "version": "2.73.1",
+  "firmware": "2.73",
+  "tag": "v2.73.1",
+  "buildId": "8c35838e611d",
+  "files": {
+    "disc-menu-2.73.1.zip": {
+      "bytes": 177712,
+      "sha256": "59c9f9f12520feffb7ada75ed56bf150ea4c12ce8221df3a8727a9e057767e41"
+    },
+    "disc-boot-2.73.1-mips.tar.gz": {
+      "bytes": 344819,
+      "sha256": "648e38d950a83e6a24deeac50a3d6bbcd571253226ead62e118a4b9833df6edf"
+    },
+    "disc-usb-payloads-2.73.1.tar.gz": {
+      "bytes": 671786,
+      "sha256": "2a505d99225af7b339a1a8838b1f8418d951695469cf26fb8809426f4492e4eb"
+    },
+    "disc-health-2.73.1.zip": {
+      "bytes": 136406,
+      "sha256": "b4482c91ce70b5ed033bdbd646accf5b56c0f62f422e479f5c89fe6ef9d27635"
+    },
+    "disc-network-2.73.1.zip": {
+      "bytes": 138839,
+      "sha256": "b3db26f8a32ddbad372b914083c3a44ddfb77a97f32e6da9ff75212dcc1dab47"
+    },
+    "disc-installer-2.73.1.tar.gz": {
+      "bytes": 3128183,
+      "sha256": "0369dc6d025c7ce7d34c4c4904660b918e587400477944dd20a20f532395995b"
+    }
+  },
+  "accepted": "the release files of bc50ba9 (build 8c35838e611d) with the V2.73 profiles. On the emulator's guest (0f4f5dc, FiiO V2.73, 2026-12-19): this release's installer archive, unpacked alone, built the image from FiiO's update and ran install.py --guest --offline: menu, server 2.73.1, health and network installed by Play, the menu answered and each service confirmed. boot_guest.py and the server's scenarios (smoke, coexistence, handover, lifecycle, transitions, offline, idle, soak) passed on 2026-12-18/19 with this build. Not run on a player: a pre-release",
+  "urls": {
+    "disc-menu-2.73.1.zip": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-menu-2.73.1.zip",
+    "disc-boot-2.73.1-mips.tar.gz": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-boot-2.73.1-mips.tar.gz",
+    "disc-usb-payloads-2.73.1.tar.gz": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-usb-payloads-2.73.1.tar.gz",
+    "disc-health-2.73.1.zip": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-health-2.73.1.zip",
+    "disc-network-2.73.1.zip": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-network-2.73.1.zip",
+    "disc-installer-2.73.1.tar.gz": "https://github.com/eudj1n/snowsky-disc-boot/releases/download/v2.73.1/disc-installer-2.73.1.tar.gz"
+  },
+  "image": {
+    "name": "disc-boot-v273-review-only.bin",
+    "bytes": 100663296,
+    "sha256": "d3dad267ed880b66bbf5c5f81ceeaedb465274e9be8d2e49c630c45ee833c5d5",
+    "first_blocks_bytes": 262144,
+    "first_blocks_sha256": "7f50354976f2128d62de5b359584a33845e32efd43da11bb936bc7cd9b8d67ac"
+  }
+}

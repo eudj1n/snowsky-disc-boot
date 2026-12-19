@@ -260,9 +260,10 @@ def diskos_release(entry, archive_path, output):
     return output
 
 
-def fetch(entry, output, places=(), allow_download=False, progress=None, downloads=None):
-    """The entry's package as a folder at output, checked as disc-boot will check it. Downloads
-    are kept in downloads when given (found by their digest next time), else dropped."""
+def fetch(entry, output, places=(), allow_download=False, progress=None, downloads=None, profile=None):
+    """The entry's package as a folder at output, checked as disc-boot will check it (for profile, by
+    default the selected firmware's). Downloads are kept in downloads when given (found by their digest
+    next time), else dropped."""
     source = entry['source']
     with tempfile.TemporaryDirectory() as temp:
         if downloads:
@@ -275,7 +276,7 @@ def fetch(entry, output, places=(), allow_download=False, progress=None, downloa
         else:
             path = obtain(source, places, temp, allow_download, progress)
             folder = package.unpack(path, Path(output))
-    m = package.check(folder, package.taken(entry))
+    m = package.check(folder, package.taken(entry), profile)
     if package.taken(m) != package.taken(entry):
         fail(f'the package takes the role {package.taken(m)}, the catalog names {package.taken(entry)}')
     if (m['name'], m['version']) != (entry['name'], entry['version']):

@@ -14,9 +14,13 @@ repository stay in snowsky-disc-web's `docs/plan.md` (its "Boot layer" and
   form as on 2.57, with a write; the emulator made V2.73 active the same day). What it
   rests on and what changed: [V2.73 against the contract](firmware/v2.73-review.md). In
   order: the main and USB profiles (done, with `boot_guest.py` and the server's scenarios
-  passed on a V2.73 image); packages whose manifests admit `2.73`; two new guest checks,
-  a third-party app launched under our `ui` package and keys held through the charge
-  screen; then the reviews a write needs and the owner's player.
+  passed on a V2.73 image); the write reviews (done: kernel and profiles, the first write
+  on a firmware an acceptance like a first chip); release 2.73.1 with the server 2.73.1,
+  published as pre-releases (owner, 2026-12-19: no diskOS or Disco! for 2.73; the
+  installer's archive selects its release's firmware while the repository's default stays
+  2.57). Left: the owner's player (updated to FiiO's 2.73 first), then the pre-release mark
+  off and `exercised` recorded; two new guest checks, a third-party app launched under our
+  `ui` package and keys held through the charge screen.
 
 ## The player and USB Boot
 

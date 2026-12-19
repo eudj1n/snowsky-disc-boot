@@ -27,6 +27,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def newest_firmware():
+    """The firmware of the newest recorded boot release."""
+    import release
+    number = lambda v: tuple(int(p) for p in v.split('.'))  # noqa: E731
+    return release.firmware_of(max((p.stem for p in (ROOT/'releases').glob('*.json')), key=number))
+
+
 class CatalogTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -55,7 +62,12 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual({n: e['source']['recipe'] for n, e in entries.items() if 'recipe' in e['source']},
                          {'diskos': 'diskos-release', 'diskos-disco': 'diskos-release'})
         self.assertEqual({n: e['title'] for n, e in entries.items() if 'title' in e}, {'diskos': 'diskOS', 'diskos-disco': 'diskOS Disco!'})
-        self.assertTrue(all(PROFILE in e['profiles'] for e in entries.values()))
+        # The catalog is the newest release's (an installer's archive carries it): our packages are for its
+        # firmware, which may come before the repository's default (2.73.1 while that was 2.57, 2026-12-19);
+        # diskOS and Disco! stay on 2.57, the firmware they were accepted on, and an installer for 2.73 skips them.
+        self.assertEqual({n: e['profiles'] for n, e in entries.items()},
+                         dict({n: [newest_firmware()] for n in ('disc-health', 'disc-menu', 'disc-network', 'disc-server')},
+                              diskos=['2.57'], **{'diskos-disco': ['2.57']}))
         # Every package is public: each names its project's page.
         self.assertEqual({n: e['homepage'] for n, e in entries.items()}, {
             'disc-health': 'https://github.com/eudj1n/snowsky-disc-boot',
@@ -74,7 +86,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertNotIn('debug', entry['version'])
                 if 'recipe' in entry['source']:
                     continue
-                self.assertEqual(release.firmware_of(entry['version']), PROFILE)
+                self.assertEqual(release.firmware_of(entry['version']), newest_firmware())
                 name = f'{entry["name"]}-{entry["version"]}.zip'
                 if entry['name'] == 'disc-server':
                     # The server's release is recorded in snowsky-disc-server (releases/<version>.json),
