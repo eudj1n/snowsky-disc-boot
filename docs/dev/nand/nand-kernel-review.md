@@ -197,6 +197,38 @@ partition overrides, rootfs bad-block mapping and readback/recovery must be
 resolved before proposing a write. Stock cold boot after RAM diagnostics also
 remains unobserved.
 
+## V2.73 — 2026-12-19
+
+Source: `main_os/ota_v273`. All five encrypted xImage chunks matched
+`manifest.sha256`; the plaintext matched the digest in the first chunk's name.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Decrypted xImage | 4,423,744 | `74c021b70d2f13c15fb0b66f98fef0e26de49b179466fb448b0a21387a6c8153` |
+| Expanded kernel | 10,170,640 | `b06a37579aabc125a4dfeaec87a787ff87ce58b06bcfbe1a9a8935e5fc0d0a4a` |
+
+The same Linux 4.4.94 and toolchain, rebuilt (`#236` of 2026-09-09 → `#263` of
+2026-12-16); gzip still at `0x4260`, the same length expanded. Its kallsyms have the
+same layout and 53,223 entries; the symbol sets differ only in `kd050hdfia019_cfg`
+moving from `.bss` to `.data`. Each text symbol's bytes were compared with V2.57's,
+an instruction counted as unchanged when it differs only in an I-type immediate or a
+J-type target (relocation). Five functions changed size, all outside storage:
+`cs43131_ioctl`, `cs43131c_ioctl`, `cs43131c_power_down` (the DAC), `amp_open`,
+`reboot_setup`; one changed code: `cw_get_current` (the fuel gauge). Every function
+of the SFC/SPI-NAND driver, the chip tables' callbacks, the bad-block table,
+`mtdblock_bbt_ro` and `flash_part_from_chip` is unchanged.
+
+All fourteen chip entries moved by +32 bytes (`kernels/v2.73.json`), each found by
+its device ID and pointers to the same name and the same parameter bytes; the
+embedded DTB is byte-identical at the same address. `kernel_review.py --version 2.73`
+passed: partitions from NAND metadata at `0x5800` (page 11), every chip's geometry,
+and the keys on port `0x10010100`, bits 13–15. Kernel profile fingerprint:
+`b6d2a63da525a6ccb0dfa1890b8e78c50314f03f1d60861d6e088b9acc9de6da`.
+
+The installer writes the main `rootfs` only; `kernel` keeps what FiiO's update last
+wrote (`rootfs2` is FiiO's recovery). A V2.73 rootfs is reviewed with this kernel,
+so a player is brought to stock V2.73 by FiiO's update before our V2.73 layer.
+
 ## Tests
 
 Twelve new tests passed on macOS/Python 3.13 and Linux/Python 3.11. Synthetic

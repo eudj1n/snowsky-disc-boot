@@ -723,6 +723,21 @@ class InstallerTests(unittest.TestCase):
         with mock.patch.object(builtins, 'input', return_value='WRITE'), self.assertRaises(flow.Stop):
             i.first_on_chip(reviewed, 'The player')
         self.assertFalse(reviewed.accept_chip)
+        # A FiiO version no player has run the write on (V2.73, 2026-12-19): the same typed acceptance, for any chip.
+        self.assertTrue(usbboot.firmware_exercised('2.57'))
+        self.assertFalse(usbboot.firmware_exercised('2.73'))
+        reviewed, (i, screen) = player('xt26g02c'), installer()
+        reviewed.version = '2.73'
+        with mock.patch.object(builtins, 'input', return_value='FIRST'):
+            i.first_on_chip(reviewed, 'The player')
+        self.assertTrue(reviewed.accept_chip)
+        self.assertEqual((i.report['firstOnFirmware'], i.report['firstOnChip']), ('2.73', 'xt26g02c'))
+        self.assertIn('No player on FiiO 2.73', screen.getvalue())
+        reviewed, (i, _) = player('xt26g02c'), installer()
+        reviewed.version = '2.73'
+        with mock.patch.object(builtins, 'input', return_value='WRITE'), self.assertRaises(flow.Stop):
+            i.first_on_chip(reviewed, 'The player')
+        self.assertFalse(reviewed.accept_chip)
 
     def test_what_the_card_step_refuses(self):
         for path in ('/', str(Path.home())):

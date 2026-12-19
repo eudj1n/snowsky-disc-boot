@@ -858,6 +858,20 @@ class Installer:
         2026-12-10), as --accept-chip gives it; the report says so, for the chip to be recorded as checked."""
         if usbboot.chip_exercised(reviewed.version, reviewed.chip) or reviewed.accept_chip:
             return
+        if not usbboot.firmware_exercised(reviewed.version):
+            # FiiO's version no player has run this write on yet (owner, 2026-12-19: V2.73): the same write its
+            # earlier version's players ran, with this version's profiles; the same acceptance.
+            self.confirm(title, [f'No player on FiiO {reviewed.version} has been written by this installer yet. The write '
+                                 'is the one players on the earlier FiiO version ran, unchanged; only the system it '
+                                 'writes is new. Still, this write is the first on this version.',
+                                 'If the new system does not start, the player stays reachable through USB Boot, and '
+                                 'install.py --restore or FiiO\'s own update (Local upgrade) brings stock back.',
+                                 'Afterwards, please send the run\'s report.json to the developers: with it this version '
+                                 'counts as checked for everyone.'], 'FIRST')
+            reviewed.accept_chip = True
+            self.report['firstOnFirmware'] = reviewed.version
+            self.report['firstOnChip'] = reviewed.chip
+            return
         self.confirm(title, [f'No player with this NAND chip ({reviewed.chip_name}) has been written by this installer yet. '
                              'FiiO\'s own system supports the chip, and the installer reads and writes it as FiiO\'s kernel '
                              'does; what was read so far checked out. Still, this write is the first on such a chip.',
@@ -874,8 +888,8 @@ class Installer:
         stock = reviewed.artifacts/load_json_safe(reviewed.package/'restore-write-plan.json')['plan']['image_name']
         if decision.get('found', {}).get('kind') == 'unknown':
             self.confirm(title, ['The player holds a system this installer does not know: a write cut short, or another '
-                                 'FiiO version. The player\'s bootloader was checked; its kernel is not read. FiiO\'s 2.57 '
-                                 'system written over a player of another FiiO version would not start with its kernel: '
+                                 'FiiO version. The player\'s bootloader was checked; its kernel is not read. FiiO\'s '
+                                 f'{reviewed.version} system written over a player of another FiiO version would not start with its kernel: '
                                  'on such a player, FiiO\'s own update is the way back.'], 'STOCK')
         self.confirm(title, [f'The player holds {self.holds(decision)}.', 'Next, in the same entry (stay connected): stock\'s '
                              'rootfs, written once. Its outcome is never retried.'], 'RESTORE')

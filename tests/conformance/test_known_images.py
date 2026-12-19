@@ -99,6 +99,34 @@ class KnownImagesTests(unittest.TestCase):
         self.assertNotIn('metadata_payload_sha256', known_images.EXERCISED_SHARED)
         self.assertIn('writer_sha256', known_images.EXERCISED_SHARED)
 
+    def test_a_firmware_no_player_ran_the_write_on_names_the_earlier_ones(self):
+        """V2.73 (owner, 2026-12-19): no exercised record, the earlier firmware's for its first write."""
+        for name in known_images.FIRMWARE_PROFILES:
+            (self.root/name).mkdir()
+            (self.root/name/'v2.57.json').write_text(json.dumps(dict(version='2.57', rootfs_sha256='a'*64, bound=name)))
+        new = dict(schema_version=1, version='2.73', first_blocks_bytes=BLOCKS, stock=entry(4, name='stock.bin'),
+                   earlier=[], exercised={})
+        (self.root/'images/v2.73.json').write_text(json.dumps(new))
+        with self.assertRaisesRegex(known_images.KnownImagesError, 'exercised'):
+            known_images.load('2.73', self.root/'images', self.root/'releases')
+        for wrong in ('2.73', '2.40', 257):
+            (self.root/'images/v2.73.json').write_text(json.dumps(dict(new, first_write_from=wrong)))
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(known_images.KnownImagesError, 'first_write_from'):
+                known_images.load('2.73', self.root/'images', self.root/'releases')
+        (self.root/'images/v2.73.json').write_text(json.dumps(dict(new, first_write_from='2.57')))
+        known = known_images.load('2.73', self.root/'images', self.root/'releases')
+        self.assertEqual(known['exercised'], {})
+        earlier = known['first_write_from']
+        self.assertEqual(earlier['version'], '2.57')
+        self.assertEqual(earlier['exercised'], {'xt26g02c': {k: EXERCISED[k] for k in known_images.EXERCISED_FIRMWARE_SHARED}})
+        self.assertEqual(earlier['profiles']['readers'], {'bound': 'readers'}, 'identity and pins are left out')
+        # The repository's V2.73 list: stock V2.73, nothing of ours yet, the first write from V2.57's records.
+        mine = known_images.load('2.73')
+        self.assertEqual(mine['stock']['rootfs_sha256'], 'a6d97396d265c9df9ae7fcedc23df34fd1b1f7da30f2e0100f887380007f0073')
+        self.assertEqual((mine['exercised'], mine['first_write_from']['version']), ({}, '2.57'))
+        self.assertEqual(set(mine['first_write_from']['exercised']), {'xt26g02c', 'hyf2gq4u'})
+        self.assertNotIn('firmware_profile_sha256', known_images.EXERCISED_FIRMWARE_SHARED)
+
     def test_a_release_records_the_image_the_guest_ran(self):
         folder = self.root/'build'
         folder.mkdir()

@@ -244,6 +244,17 @@ python3 scripts/deployment/installation_review.py --known \
   the record in the bundle (`exercised.chip_exercised` false, `shared_from`,
   `first_write`: the metadata payload and page policy to record), and the
   write is that chip's acceptance, recorded in `exercised.<chip>` afterwards.
+- A FiiO version no player has run the write on (owner, 2026-12-19: V2.73) is
+  the same acceptance. Its list has no `exercised` record and names
+  `first_write_from` (`2.57`): the ABI no firmware changes
+  (`known_images.EXERCISED_FIRMWARE_SHARED`: writer, SPL, staging payload,
+  image size, writer entry, RAM regions) is taken from that version's record,
+  this chip's if it has one; the version's reader, CPU probe, transport,
+  completion and installer profiles must be that version's but for their
+  identity and pins (`unchanged_profiles`). The bundle says
+  `firmware_exercised` false and `shared_from` `<version>:<chip>`, and
+  `first_write` names every digest to record. The installer asks for `FIRST`
+  with its own words, and the report says `firstOnFirmware`.
 
 The way back to stock from any state (owner, 2026-10-05/09): with
 `--allow-unknown` an image the review does not know is named so (`found`

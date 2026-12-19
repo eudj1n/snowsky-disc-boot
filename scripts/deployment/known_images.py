@@ -38,6 +38,22 @@ EXERCISED_DIGESTS = ('writer_sha256', 'spl_sha256', 'metadata_payload_sha256', '
 EXERCISED_SHARED = tuple(k for k in EXERCISED_DIGESTS if k not in ('metadata_payload_sha256', 'page_policy_sha256')) + (
     'image_bytes', 'writer_entry', 'ram_regions')
 
+# The write's ABI no firmware changes: what the first write on a firmware no player has run it on (owner,
+# 2026-12-19: V2.73, like a first chip) still takes from the record of the firmware it names in its images
+# list (first_write_from). The profiles a firmware pins (reader, CPU probe, transport, completion, installer)
+# differ in their identity and pins only; installation_review compares the rest with that firmware's.
+EXERCISED_FIRMWARE_SHARED = ('writer_sha256', 'spl_sha256', 'staging_payload_sha256', 'image_bytes', 'writer_entry',
+                             'ram_regions')
+FIRMWARE_PROFILES = ('readers', 'probes', 'transports', 'completion', 'installers')
+# What only names the firmware or another profile in them.
+FIRMWARE_IDENTITY = ('version', 'rootfs_sha256', 'firmware_profile_sha256', 'reader_profile_sha256',
+                     'transport_profile_sha256', 'writer_profile_sha256', 'page_policy_sha256',
+                     'physical_write_admitted', 'installation_review_sha256')
+
+
+def without_identity(profile):
+    return {k: v for k, v in profile.items() if k not in FIRMWARE_IDENTITY}
+
 
 def exercised_ok(entry):
     regions = entry.get('ram_regions') if isinstance(entry, dict) else None
@@ -49,9 +65,10 @@ def exercised_ok(entry):
         raise KnownImagesError('exercised: the write\'s ABI names its digests, image size, writer entry and RAM regions')
 
 
-def exercised_chips_ok(entries):
-    """The write's ABI by the chip a player ran it on: {chip id: record}, at least one."""
-    if not isinstance(entries, dict) or not entries or not all(
+def exercised_chips_ok(entries, empty=False):
+    """The write's ABI by the chip a player ran it on: {chip id: record}, at least one unless empty (a firmware
+    no player has run the write on, whose list names first_write_from)."""
+    if not isinstance(entries, dict) or not (entries or empty) or not all(
             isinstance(k, str) and k and isinstance(v, dict) for k, v in entries.items()):
         raise KnownImagesError('exercised: the write\'s ABI by the chip of the player that ran it')
     for entry in entries.values():
@@ -67,7 +84,11 @@ def load(version, images=IMAGES, releases=RELEASES):
     if data.get('schema_version') != 1 or data.get('version') != version or data.get('first_blocks_bytes') != 262144:
         raise KnownImagesError(f'{path}: not a known-images list for {version}')
     entry_ok(data.get('stock'), 'stock')
-    exercised_chips_ok(data.get('exercised'))
+    earlier = data.get('first_write_from')
+    if earlier is not None and (not isinstance(earlier, str) or earlier == version
+                                or not (Path(images)/f'v{earlier}.json').is_file()):
+        raise KnownImagesError(f'{path}: first_write_from names another firmware with its own list')
+    exercised_chips_ok(data.get('exercised'), empty=earlier is not None)
     known = []
     for n, entry in enumerate(data.get('earlier', [])):
         entry_ok(entry, f'earlier[{n}]')
@@ -95,8 +116,17 @@ def load(version, images=IMAGES, releases=RELEASES):
     digests = [data['stock']['first_blocks_sha256'], *(k['first_blocks_sha256'] for k in known)]
     if len(set(digests)) != len(digests):
         raise KnownImagesError('two known images share their first blocks: the probe could not tell them apart')
-    return dict(first_blocks_bytes=data['first_blocks_bytes'], stock=dict(data['stock']), images=known,
-                exercised={chip: {k: v for k, v in entry.items() if k != 'note'} for chip, entry in data['exercised'].items()})
+    result = dict(first_blocks_bytes=data['first_blocks_bytes'], stock=dict(data['stock']), images=known,
+                  exercised={chip: {k: v for k, v in entry.items() if k != 'note'} for chip, entry in data['exercised'].items()})
+    if earlier is not None:
+        before = load(earlier, images, releases)
+        profiles = Path(images).parent
+        result['first_write_from'] = dict(
+            version=earlier,
+            exercised={chip: {k: entry[k] for k in EXERCISED_FIRMWARE_SHARED} for chip, entry in before['exercised'].items()},
+            profiles={name: without_identity(json.loads((profiles/name/f'v{earlier}.json').read_text()))
+                      for name in FIRMWARE_PROFILES})
+    return result
 
 
 def first_blocks(path, size=262144):
