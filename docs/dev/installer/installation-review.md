@@ -254,7 +254,9 @@ python3 scripts/deployment/installation_review.py --known \
   identity and pins (`unchanged_profiles`). The bundle says
   `firmware_exercised` false and `shared_from` `<version>:<chip>`, and
   `first_write` names every digest to record. The installer asks for `FIRST`
-  with its own words, and the report says `firstOnFirmware`.
+  with its own words, and the report says `firstOnFirmware`. V2.73's first write ran
+  on the owner's player on 2026-12-19: its list now has `exercised.hyf2gq4u` and no
+  `first_write_from`.
 
 The way back to stock from any state (owner, 2026-10-05/09): with
 `--allow-unknown` an image the review does not know is named so (`found`

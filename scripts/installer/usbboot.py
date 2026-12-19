@@ -150,8 +150,9 @@ def chip_family(chip):
 
 
 def firmware_exercised(version):
-    """Whether a player of this FiiO version has run this installer's write on any chip: V2.73 (2026-12-19) has no
-    such record until its first write, which takes the write V2.57's players ran (first_write_from)."""
+    """Whether a player of this FiiO version has run this installer's write on any chip. A new version has no such
+    record until its first write, which takes the write an earlier version's players ran (first_write_from); V2.73's
+    ran on the owner's player on 2026-12-19."""
     return bool(load_json(ROOT/'firmware/images'/f'v{version}.json').get('exercised'))
 
 

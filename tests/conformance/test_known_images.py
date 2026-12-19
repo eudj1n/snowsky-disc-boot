@@ -120,11 +120,14 @@ class KnownImagesTests(unittest.TestCase):
         self.assertEqual(earlier['version'], '2.57')
         self.assertEqual(earlier['exercised'], {'xt26g02c': {k: EXERCISED[k] for k in known_images.EXERCISED_FIRMWARE_SHARED}})
         self.assertEqual(earlier['profiles']['readers'], {'bound': 'readers'}, 'identity and pins are left out')
-        # The repository's V2.73 list: stock V2.73, nothing of ours yet, the first write from V2.57's records.
+        # The repository's V2.73 list: stock V2.73 and, since the owner's first write (2026-12-19), its own record:
+        # the shared ABI of 2.57's record for that chip, no first_write_from any more.
         mine = known_images.load('2.73')
         self.assertEqual(mine['stock']['rootfs_sha256'], 'a6d97396d265c9df9ae7fcedc23df34fd1b1f7da30f2e0100f887380007f0073')
-        self.assertEqual((mine['exercised'], mine['first_write_from']['version']), ({}, '2.57'))
-        self.assertEqual(set(mine['first_write_from']['exercised']), {'xt26g02c', 'hyf2gq4u'})
+        self.assertEqual((set(mine['exercised']), 'first_write_from' in mine), ({'hyf2gq4u'}, False))
+        before = known_images.load('2.57')['exercised']['hyf2gq4u']
+        self.assertEqual({k: mine['exercised']['hyf2gq4u'][k] for k in known_images.EXERCISED_FIRMWARE_SHARED},
+                         {k: before[k] for k in known_images.EXERCISED_FIRMWARE_SHARED})
         self.assertNotIn('firmware_profile_sha256', known_images.EXERCISED_FIRMWARE_SHARED)
 
     def test_a_release_records_the_image_the_guest_ran(self):
