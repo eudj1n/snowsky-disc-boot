@@ -7,6 +7,14 @@ files on the [releases page](https://github.com/eudj1n/snowsky-disc-boot/release
 Entries stay short; why is in the developer documents (`docs/dev/`), how in
 the commits.
 
+## Unreleased
+
+- The installer and the guides now say what FiiO's 2.73 does with the cable
+  connected: switched off, it shows its charging screen instead of going off,
+  so the cable is disconnected before switching off for USB Boot; and after
+  the write its start can stop at that screen, where holding the power key
+  for about two seconds starts the system.
+
 ## [2.73.1] — 2026-12-19
 
 The first boot layer for FiiO's firmware 2.73. Published as a pre-release on

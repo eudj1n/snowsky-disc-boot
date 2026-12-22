@@ -50,8 +50,11 @@ back](way-back.md) returns the player to stock.
    player with its cable and choose **Working mode → USB Storage** on it: the
    card shows as a drive either way. Name where it is mounted and type `CARD`. Then eject it,
    and put the card back into the player (or leave USB storage).
-4. **The player.** Switch the player off, hold **Volume Down** and connect
-   the cable to the computer (USB Boot). Type `CHECK`: in about a minute the
+4. **The player.** Disconnect the cable and switch the player off, then hold
+   **Volume Down** and connect the cable to the computer (USB Boot). FiiO's
+   2.73, switched off with the cable connected, shows its charging screen
+   instead of going off: disconnect the cable and it goes off in about five
+   seconds. Type `CHECK`: in about a minute the
    installer reads the player's memory chip and what the player holds, and checks it. It writes nothing to
    a player it does not know. If nobody has installed on a player with your memory chip yet (FiiO
    fits several makes; the installer names yours), it says so and asks you to type `FIRST`; please
@@ -59,7 +62,9 @@ back](way-back.md) returns the player to stock.
 5. Type `WRITE`. The new system is written in about 10 minutes; keep the
    cable connected.
 6. The installer restarts the player into the new system itself; keep the
-   cable connected. The new system checks itself (every byte written, by its
+   cable connected. FiiO's 2.73 may stop at its charging screen first (the
+   player was switched off before USB Boot and the cable is connected): hold
+   the power key there for about two seconds and the system starts. The new system checks itself (every byte written, by its
    SHA-256) a minute or two after its start, and the installer reads that
    over the cable. Only when that check does not come back are you asked
    whether it started normally. (Should the restart not come, the installer
