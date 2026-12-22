@@ -584,9 +584,9 @@ class Installer:
     # system's first start proves the write, else the owner's look and a fresh entry for the readback. After
     # a "no" the way back is stock, from any state (owner, 2026-10-05).
 
-    ENTER = ('Disconnect the cable and power the player off; then hold Volume Down and connect the cable to this '
+    ENTER = ('With the cable unplugged, power the player off; then hold Volume Down and connect the cable to this '
              'computer (USB Boot). Switched off with the cable connected, FiiO\'s 2.73 shows its charging screen '
-             'instead: disconnect the cable and it goes off in about five seconds.')
+             'instead: unplug the cable and it goes off in about five seconds.')
     STUCK = ('If the player cannot be powered off (its system restarts without end), unplug it and let the battery '
              'run down; then hold Volume Down and connect the cable.')
 

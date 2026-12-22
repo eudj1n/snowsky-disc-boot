@@ -374,7 +374,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('charging screen', restarted)
         self.assertIn('power key there for about two seconds', restarted)
         self.assertNotIn('charging screen', unplugged)
-        self.assertTrue(flow.Installer.ENTER.startswith('Disconnect the cable and power the player off'))
+        self.assertTrue(flow.Installer.ENTER.startswith('With the cable unplugged, power the player off'))
         self.assertIn('charging screen', flow.Installer.ENTER)
         self.assertIn('charging screen', flow.Installer.LOOK)
 
