@@ -30,8 +30,12 @@ the player back.
 ## USB Boot
 
 USB Boot is the player's own, below any system, so it works even when the
-installed system does not start: switch the player off (if it cannot be
-switched off, let its battery run down), hold **Volume Down** and connect the
-cable to the computer. After a write the installer restarts the player into
-the system it holds; otherwise, the cable disconnected, the player leaves USB
-Boot and restarts into it by itself.
+installed system does not start: disconnect the cable and switch the player
+off (if it cannot be switched off, let its battery run down), hold **Volume
+Down** and connect the cable to the computer. FiiO's 2.73, switched off with
+the cable connected, shows its charging screen instead of going off;
+disconnected, it goes off in about five seconds. After a write the installer
+restarts the player into the system it holds; otherwise, the cable
+disconnected, the player leaves USB Boot and restarts into it by itself. On
+2.73 with the cable connected the start may stop at the charging screen: hold
+the power key there for about two seconds and the system starts.

@@ -366,6 +366,18 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('brew install libusb', flow.LIBUSB_HINT)
         self.assertIn('apt install libusb-1.0-0', flow.LIBUSB_HINT)
 
+    def test_the_charging_screen_is_named_where_the_cable_stays_connected(self):
+        """FiiO's 2.73 shows its charging screen at a start with the cable connected after its own power-off,
+        and goes there instead of off when switched off with the cable connected (2026-12-22)."""
+        from installer import flow
+        restarted, unplugged = flow.Installer.leaving('the new system', True), flow.Installer.leaving('stock', False)
+        self.assertIn('charging screen', restarted)
+        self.assertIn('power key there for about two seconds', restarted)
+        self.assertNotIn('charging screen', unplugged)
+        self.assertTrue(flow.Installer.ENTER.startswith('Disconnect the cable and power the player off'))
+        self.assertIn('charging screen', flow.Installer.ENTER)
+        self.assertIn('charging screen', flow.Installer.LOOK)
+
     def test_the_first_boot_says_how_usb_boot_is_left_and_done_once_the_start_was_checked(self):
         """2026-10-08 (owner): leaving USB Boot restarts the player into the new system by itself, so a
         start with Play comes after it; once the first start's check was fetched, the run says it is done

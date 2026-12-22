@@ -584,7 +584,9 @@ class Installer:
     # system's first start proves the write, else the owner's look and a fresh entry for the readback. After
     # a "no" the way back is stock, from any state (owner, 2026-10-05).
 
-    ENTER = 'Power the player off, hold Volume Down and connect the cable to this computer (USB Boot).'
+    ENTER = ('Disconnect the cable and power the player off; then hold Volume Down and connect the cable to this '
+             'computer (USB Boot). Switched off with the cable connected, FiiO\'s 2.73 shows its charging screen '
+             'instead: disconnect the cable and it goes off in about five seconds.')
     STUCK = ('If the player cannot be powered off (its system restarts without end), unplug it and let the battery '
              'run down; then hold Volume Down and connect the cable.')
 
@@ -680,14 +682,19 @@ class Installer:
         self.restart_outcome = dict(outcome=status, run=str(reviewed.work/'restart'))
         return status == 'player-restarted'
 
-    LOOK = 'Is the interface steady, do the volume and playback work, does the power key switch it off?'
+    LOOK = ('Is the interface steady, do the volume and playback work, does the power key switch it off? (With the '
+            'cable connected FiiO\'s 2.73 goes to its charging screen instead of off.)')
+    # FiiO's 2.73 shows its charging screen at a start with the cable connected after a power-off of its own (the
+    # emulator repository's 2.73 report, "Charging screen"): as after USB Boot, entered from the off state.
+    CHARGING = ('Should it stop at its charging screen (FiiO\'s 2.73, switched off before USB Boot, with the cable '
+                'connected), hold the power key there for about two seconds: the system then starts.')
 
     @staticmethod
     def leaving(what, restarted):
         """How the player leaves USB Boot after a write: restarted by the installer, or by the cable."""
         return (f'Written, and the player is restarting into {what} by itself: keep the cable connected. ' if restarted else
                 f'Written. Disconnect the cable: leaving USB Boot, the player restarts into {what} by itself. ') + \
-            'Let it start without holding a key.'
+            'Let it start without holding a key.' + (' ' + Installer.CHARGING if restarted else '')
 
     def start_answer(self, title, lines):
         """The owner's look at a system's start, yes or no (owner, 2026-10-08): (started normally, the word,

@@ -67,7 +67,12 @@ After every write (the candidate's and both ways back to stock) the installer ru
 session in the write's entry (`usbboot.Reviewed.restart`, the payload from the release
 or built with the others) and audits it. When the player left the bus it says so and
 the cable stays connected: the first start's check is read over that cable, and the
-user is asked about the start only when it does not come back. With the check in,
+user is asked about the start only when it does not come back. On FiiO's 2.73 a start
+with the cable connected after stock's own power-off stops at its charging screen
+(`S22chargeanim` runs `charge_anim` while `/usr/data/power_off_mark` exists) until the
+power key is held for about two seconds; USB Boot does not clear that mark. The
+installer says so, and its five-minute wait for the check covers it (the emulator
+repository's 2.73 report, "Charging screen"). With the check in,
 the packages the card step staged go in over the same console (owner, 2026-10-19;
 `Installer.install_over_console`): `/opt/disc-boot/disc-boot install <folder>` for
 each, controller, menu, services, UIs, the menu's own command with its `{"ok",
